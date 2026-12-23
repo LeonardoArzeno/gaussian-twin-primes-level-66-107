@@ -1,6 +1,9 @@
 # Level of Distribution 66/107 for Gaussian Primes, Twin Prime Upper Bounds Below 3.23, and Quantitative Chen's Theorem in $\mathbb{Z}[i]$
 
-**Author:** Leonardo Arzeno ([ORCID: 0009-0006-0536-4673](https://orcid.org/0009-0006-0536-4673))
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25557269.svg)](https://doi.org/10.5281/zenodo.25557269)
+
+**Author:** Leonardo Arzeno ([ORCID: 0009-0006-0536-4673](https://orcid.org/0009-0006-0536-4673))  
+**Zenodo Preprint (v1.0.0):** [https://doi.org/10.5281/zenodo.25557269](https://doi.org/10.5281/zenodo.25557269) (Concept DOI: [10.5281/zenodo.25557268](https://doi.org/10.5281/zenodo.25557268))
 
 ## Main Results
 
