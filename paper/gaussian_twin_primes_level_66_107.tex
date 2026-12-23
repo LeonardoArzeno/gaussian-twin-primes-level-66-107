@@ -1,0 +1,714 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{xcolor}
+\usepackage[margin=1.0in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathrm{N}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Ree}{\operatorname{Re}}
+\newcommand{\Imm}{\operatorname{Im}}
+
+\title[Level of Distribution $66/107$ and Twin Primes in {$\mathbb{Z}[i]$}]{Level of Distribution $66/107$ for Gaussian Primes,\\ Twin Prime Upper Bounds Below $3.23$,\\ and Quantitative Chen's Theorem in $\mathbb{Z}[i]$}
+
+\author{Leonardo Arzeno}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-0536-4673}{0009-0006-0536-4673}. Companion Python/SymPy verification and Lean~4 formalization are archived alongside this manuscript.}
+\date{December 23, 2026}
+
+\subjclass[2020]{Primary 11N36, 11R44; Secondary 11L05, 11F72, 11N13}
+\keywords{Gaussian primes, primes in arithmetic progressions, level of distribution, Gaussian twin primes, Chen's theorem, Kloosterman sums, spectral large sieve}
+
+\begin{document}
+
+\begin{abstract}
+We establish the first unconditional level of distribution beyond $1/2$ for primes in arithmetic progressions over a number field other than $\Q$. Specifically, for Gaussian primes $\varpi \in \Z[i]$ of norm $\N(\varpi) \le X$ and any residue $a \in \Z[i] \setminus \{0\}$ with $\N(a) < X^\ep$, we prove equidistribution to moduli of norm up to $X^{66/107 - \ep}$ ($\approx X^{0.6168}$) with triply well-factorable weights, and up to $X^{4/7 - \ep}$ with well-factorable weights. The proof transfers the Bombieri--Friedlander--Iwaniec, Maynard, and Lichtman dispersion framework to $\Z[i]$ using Watt's weighted spectral large sieve on $\SL_2(\Z[i])$ (at trivial character $q_0 = 1$) combined with Blomer--Brumley's Ramanujan--Petersson bound $\theta = \frac{7}{64}$ ($\vartheta = \frac{7}{32}$ on $\mathbb{H}^3$).
+
+As applications, for every even Gaussian shift $h \in (1+i)\Z[i] \setminus \{0\}$ (in particular the closest twin shifts $h = 1+i$ and $h = 2$), we prove the first upper bounds below the Bombieri--Davenport factor $4$ for Gaussian twin primes $\pi_{2,\Z[i]}(X; h)$—reaching $3.5$, $3.4202$ (via a self-contained one-step Buchstab iteration), and $3.2290$ (via Lichtman's iterated linear sieve) times the Hardy--Littlewood density $\Pi_{\Z[i]}(X; h)$—and we establish a quantitative Chen's theorem for Gaussian twin almost-primes $\varpi + h = P_2$ with explicit lower bound $\pi_{1,2,\Z[i]}(X; h) \ge (1.1006 - o(1))\,\Pi_{\Z[i]}(X; h)$. All spectral-kernel identities, factorization criteria, simplex bounds, and combinatorial Chen inequalities are verified in Python/SymPy and formally certified in Lean~4 with zero \texttt{sorry}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+The distribution of primes in arithmetic progressions to large moduli lies at the heart of sieve methods. Over $\Q$, the Bombieri--Vinogradov theorem gives level of distribution $\vartheta < \frac12$. In a landmark series of breakthroughs for fixed residues $a \neq 0$, Bombieri, Friedlander, and Iwaniec~\cite{BFI86} broke the $\frac12$ barrier to $\vartheta < \frac47 \approx 0.5714$ for \emph{well-factorable} weights, Maynard~\cite{May25} reached $\vartheta < \frac35 = 0.600$ for \emph{triply well-factorable} weights, Lichtman~\cite{Lic23} improved this to $\vartheta < \frac{66}{107} \approx 0.6168$ via Kim--Sarnak's bound toward the Ramanujan--Petersson conjecture, and Pascadi~\cite{Pas25} recently reached $\vartheta < \frac58 = 0.625$ using a large sieve inequality for additively structured sequences.
+
+Over number fields $K \neq \Q$, however, all existing equidistribution results for primes in arithmetic progressions—and consequently all applications to bounded gaps between Gaussian primes~\cite{CHLP15,Vat17} and Chen's theorem over $\Z[i]$~\cite{Hin88,BR24}—have remained confined to the Bombieri--Vinogradov threshold $\vartheta < \frac12$.
+
+In this paper we break the $\frac12$ barrier over the Gaussian field $K = \Q(i)$ ($\OO = \Z[i]$, class number $h_K = 1$, unit group $\OO^\times = \{\pm 1, \pm i\}$), proving the full Gaussian-integer analogue of Lichtman's $\frac{66}{107}$ level of distribution and deriving new unconditional upper bounds for Gaussian twin primes and a quantitative Chen's theorem for Gaussian twin almost-primes.
+
+Throughout, let $\OO = \Z[i]$, and measure elements $\alpha \in \OO$ and nonzero integral ideals $\mathfrak{a} = (\alpha) \subseteq \OO$ by their norm $\N(\alpha) = |\alpha|^2$. Write $\pi_{\Z[i]}(X)$ for the number of Gaussian prime elements $\varpi \in \OO$ with $\N(\varpi) \le X$ (so $\pi_{\Z[i]}(X) \sim \frac{4X}{\log X}$, four associates per prime ideal), and for a nonzero ideal $\mathfrak{q} \subseteq \OO$ and $a \in \OO$ coprime to $\mathfrak{q}$, put
+\[
+  \pi_{\Z[i]}(X; \mathfrak{q}, a) := \#\bigl\{\varpi \in \Z[i] \text{ prime} : \N(\varpi) \le X,\ \varpi \equiv a \pmod{\mathfrak{q}}\bigr\}.
+\]
+Let $\varphi_{\Z[i]}(\mathfrak{q}) := |(\OO/\mathfrak{q})^\times|$. A sequence $\lambda_{\mathfrak{q}} \in \C$ on nonzero ideals $\mathfrak{q} \subseteq \OO$ is \emph{well-factorable} (resp.\ \emph{triply well-factorable}) of level $Q$ if for every factorization $Q = Q_1 Q_2$ (resp.\ $Q = Q_1 Q_2 Q_3$) with $Q_j \ge 1$, there exist $1$-bounded sequences $\gamma^{(j)}$ supported on $\N(\mathfrak{q}_j) \le Q_j$ such that $\lambda = \gamma^{(1)} * \gamma^{(2)}$ (resp.\ $\lambda = \gamma^{(1)} * \gamma^{(2)} * \gamma^{(3)}$) under Dirichlet convolution on ideals of $\OO$.
+
+\begin{theorem}[Level of distribution $66/107$ for Gaussian primes]\label{thm:level}
+Let $\ep, A > 0$, let $\vartheta_{\mathrm{RP}} = 2\theta \in [0, \frac29]$ be an admissible bound toward the archimedean Ramanujan--Petersson conjecture for cuspidal automorphic representations of $\GL_2(\mathbb{A}_{\Q(i)})$ (so $\vartheta_{\mathrm{RP}} = \frac{7}{32}$ by Blomer--Brumley~\cite{BB11}), and set
+\[
+  \bm{\vartheta} := \frac{5 - 4\vartheta_{\mathrm{RP}}}{8 - 6\vartheta_{\mathrm{RP}}} - \ep.
+\]
+In particular, unconditionally $\bm{\vartheta} = \frac{66}{107} - \ep \approx 0.61682 - \ep$. Then for any triply well-factorable sequence $\lambda_{\mathfrak{q}}$ of level $Q \le X^{\bm{\vartheta}}$,
+\begin{equation}\label{eq:level-main}
+  \sup_{0 < \N(a) < X^\ep}
+  \sum_{\substack{\N(\mathfrak{q}) \le Q \\ (\mathfrak{q}, (a)) = \OO}}
+  \lambda_{\mathfrak{q}} \left(\pi_{\Z[i]}(X; \mathfrak{q}, a) - \frac{\pi_{\Z[i]}(X)}{\varphi_{\Z[i]}(\mathfrak{q})}\right)
+  \ll_{A, \ep} \frac{X}{(\log X)^A}.
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Spectral-gap sensitivity]\label{rem:spectral-gap}
+With Kim--Shahidi's earlier bound $\vartheta_{\mathrm{RP}} = \frac29$, Theorem~\ref{thm:level} yields $\bm{\vartheta} = \frac{37}{60} - \ep \approx 0.61667 - \ep$; under the generalized Selberg eigenvalue conjecture ($\vartheta_{\mathrm{RP}} = 0$), it yields $\bm{\vartheta} = \frac58 - \ep = 0.625 - \ep$. Crucially, unlike the one-level density problem~\cite{Arz26f}, the proof of Theorem~\ref{thm:level} uses \emph{only trivial nebentypus} ($q_0 = 1$, $\chi = 1$) and $S = 1$, so Watt's published Theorem~10~\cite[(1.4.12)]{Wat13} applies directly with Blomer--Brumley's $\vartheta_{\mathrm{RP}} = \frac{7}{32}$.
+\end{remark}
+
+For linear sieve weights $\widetilde{\lambda}_{\mathfrak{q}}^{\pm}$ supported on the well-factorable ideal set
+\[
+  \mathcal{D}_{\Z[i]}^{\mathrm{well}}(D) := \bigl\{\mathfrak{q} = \mathfrak{p}_1 \cdots \mathfrak{p}_r \subseteq \OO : \N(\mathfrak{p}_1) \ge \cdots \ge \N(\mathfrak{p}_r),\ \N(\mathfrak{p}_1 \cdots \mathfrak{p}_{m-1} \mathfrak{p}_m^2) < D\ \forall\, m \le r\bigr\},
+\]
+Theorem~\ref{thm:level}'s dispersion estimate yields the full piecewise level of distribution of Lichtman~\cite[Propositions~5.1 and~5.6]{Lic23} over $\Z[i]$. Set $\mu_0 := \frac{1 - \vartheta_{\mathrm{RP}}}{4 - 3\vartheta_{\mathrm{RP}}} = \frac{25}{107}$ and define
+\begin{equation}\label{eq:vartheta0}
+  \bm{\vartheta}_0(t) := \begin{cases}
+    \dfrac{1 + t}{2} & \text{if } t \le \dfrac{25}{107}, \\[8pt]
+    \dfrac{32 - 34 t}{39} & \text{if } t > \dfrac{25}{107},
+  \end{cases}
+\end{equation}
+together with $\bm{\vartheta}_0(t_1, t_2, t_3)$ as in~\eqref{eq:vartheta0-3} below.
+
+\begin{corollary}[Well-factorable linear sieve weights over {$\Z[i]$}]\label{cor:linear-sieve}
+Let $\ep, A > 0$, let $0 < \N(a) < X^\ep$, and let $\widetilde{\lambda}_{\mathfrak{q}}^{\pm}$ be linear sieve weights supported on $\mathcal{D}_{\Z[i]}^{\mathrm{well}}(D)$ with $D = X^{\bm{\vartheta}}$ and largest prime ideal factors $\N(\mathfrak{p}_i) \in (X^{t_i}, X^{t_i(1+\ep^9)}]$ ($i \le r$). Then~\eqref{eq:level-main} holds for $\widetilde{\lambda}_{\mathfrak{q}}^{\pm}$ whenever $\bm{\vartheta} \le \bm{\vartheta}_0(t_1) - \ep$, and also whenever $t_1 \le \frac{25}{107}$ and $\bm{\vartheta} \le \bm{\vartheta}_0(t_1, t_2, t_3) - \ep$. In particular:
+\begin{enumerate}
+  \item[\textup{(i)}] For every well-factorable sequence $\lambda_{\mathfrak{q}}$ of level $Q \le X^{4/7 - \ep}$ (and for $s = 2$ linear sieve weights since $\bm{\vartheta}_0(\frac27) = \frac47$),~\eqref{eq:level-main} holds.
+  \item[\textup{(ii)}] For every $\alpha \in (0, \frac17]$ and every linear sieve weight supported on ideals $\mathfrak{q} \in \mathcal{D}_{\Z[i]}^{\mathrm{well}}(D)$ with all prime ideal factors of norm $\le X^\alpha$,~\eqref{eq:level-main} holds up to level $\bm{\vartheta} = \frac{66 - 34\alpha}{107} - \ep$.
+\end{enumerate}
+\end{corollary}
+
+We now turn to Gaussian twin primes. Since $\N(1+i) = 2$, a shift $h \in \Z[i] \setminus \{0\}$ can admit infinitely many Gaussian prime pairs $(\varpi, \varpi + h)$ only if $(1+i) \mid h$ (we call such $h$ \emph{even}). The two smallest even shifts are $h = 1 + i$ (Euclidean distance $\sqrt{2}$, the closest possible non-associate twin Gaussian primes) and $h = 2$ (Euclidean distance $2$). For any even $h \in (1+i)\Z[i] \setminus \{0\}$, define the Gaussian twin singular series and Hardy--Littlewood density by
+\begin{equation}\label{eq:HL-Zi}
+  \mathfrak{C}_{\Z[i]}(h) := \prod_{\mathfrak{p} \mid (h)} \frac{\N(\mathfrak{p})}{\N(\mathfrak{p}) - 1} \prod_{\mathfrak{p} \nmid (h)} \frac{1 - 2/\N(\mathfrak{p})}{(1 - 1/\N(\mathfrak{p}))^2}, \qquad
+  \Pi_{\Z[i]}(X; h) := \frac{16}{\pi}\, \mathfrak{C}_{\Z[i]}(h)\, \frac{X}{(\log X)^2},
+\end{equation}
+where $\mathfrak{p}$ runs over all nonzero prime ideals of $\Z[i]$. For $h \in \{1 + i, 2\}$ we have $\mathfrak{C}_{\Z[i]}(h) = 1.6765922\ldots$ and $\frac{16}{\pi}\mathfrak{C}_{\Z[i]}(h) = 8.5388139\ldots$ (verified empirically to within $0.8\%$ against all $29{,}676$ pairs for $h = 1+i$ and $30{,}002$ pairs for $h = 2$ with $\N(\varpi) \le 500{,}000$). Set
+\[
+  \pi_{2, \Z[i]}(X; h) := \#\bigl\{\varpi \in \Z[i] \text{ prime} : \N(\varpi) \le X,\ \varpi + h \text{ prime}\bigr\},
+\]
+\[
+  \pi_{1, 2, \Z[i]}(X; h) := \#\bigl\{\varpi \in \Z[i] \text{ prime} : \N(\varpi) \le X,\ \Omega_{\Z[i]}(\varpi + h) \le 2\bigr\},
+\]
+where $\Omega_{\Z[i]}(\alpha)$ counts Gaussian prime factors of $\alpha$ with multiplicity.
+
+\begin{theorem}[Upper bounds for Gaussian twin primes below $4$]\label{thm:twin-upper}
+Let $h \in (1+i)\Z[i] \setminus \{0\}$ be any fixed even Gaussian integer (in particular $h = 1+i$ or $h = 2$). Then unconditionally as $X \to \infty$:
+\begin{enumerate}
+  \item[\textup{(i)}] \textup{(Direct well-factorable linear sieve, $\bm{\vartheta} = \frac47$)} $\pi_{2, \Z[i]}(X; h) \le \bigl(\frac72 + o(1)\bigr)\,\Pi_{\Z[i]}(X; h) = (3.5 + o(1))\,\Pi_{\Z[i]}(X; h)$.
+  \item[\textup{(ii)}] \textup{(Self-contained one-step Buchstab iteration)} $\pi_{2, \Z[i]}(X; h) \le (3.4202 + o(1))\,\Pi_{\Z[i]}(X; h)$.
+  \item[\textup{(iii)}] \textup{(Lichtman iterated linear sieve with $\mu_0 = \frac{25}{107}$)} $\pi_{2, \Z[i]}(X; h) \le (3.2290 + o(1))\,\Pi_{\Z[i]}(X; h)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Quantitative Chen's theorem for Gaussian twin almost-primes]\label{thm:chen}
+Let $h \in (1+i)\Z[i] \setminus \{0\}$ be any fixed even Gaussian integer (in particular $h = 1+i$ or $h = 2$). Then unconditionally as $X \to \infty$,
+\begin{equation}\label{eq:chen-main}
+  \pi_{1, 2, \Z[i]}(X; h) \;\ge\; (1.1006 - o(1))\,\Pi_{\Z[i]}(X; h).
+\end{equation}
+\end{theorem}
+
+Notice that Bombieri--Vinogradov ($\bm{\vartheta} = \frac12$) in the same three-term Chen weighted sieve (optimized at $\alpha = \frac{1}{10}$) yields $0.3448\,\Pi_{\Z[i]}(X; h)$ (matching Halberstam's rational benchmark $0.3445$), while Corollary~\ref{cor:linear-sieve} more than triples this constant to $1.1006$ (and already yields $0.9904$ at $\alpha = 0.109$—or $0.9926$ upon re-optimizing $\alpha = 0.112$—even if one uses only Bombieri--Vinogradov on the Chen-switched sum).
+
+\section{Gaussian Primes, Mertens' Theorem, and Element Lifts}\label{sec:prelim}
+
+\subsection{Primary factorization and element lift of Heath-Brown's identity}
+Every nonzero ideal $\mathfrak{a} \subseteq \OO = \Z[i]$ has a unique \emph{primary} generator $\alpha \in \OO$ satisfying $\arg \alpha \in [0, \frac{\pi}{2})$, and its four generators are $\OO^\times \alpha = \{\pm \alpha, \pm i\alpha\}$. For any nonzero $\alpha \in \OO$, define $\Lambda_{\Z[i]}(\alpha) := \Lambda_{\OO}((\alpha))$ (so $\Lambda_{\Z[i]}(\alpha) = \log \N(\mathfrak{p})$ if $(\alpha) = \mathfrak{p}^k$ for a prime ideal $\mathfrak{p}$ and $k \ge 1$, and $0$ otherwise).
+
+\begin{lemma}[Element lift of Heath-Brown's identity over {$\Z[i]$}]\label{lem:HB-Zi}
+Let $k \ge 1$ and $\alpha \in \OO$ with $0 < \N(\alpha) \le 2X$. Then
+\begin{equation}\label{eq:HB-Zi}
+  \Lambda_{\Z[i]}(\alpha) = \sum_{j=1}^k (-1)^j \binom{k}{j}
+  \sum_{\substack{\alpha = n_1 n_2 \cdots n_j m_1 \cdots m_j \\ n_1 \in \OO;\ n_2, \dots, n_j, m_1, \dots, m_j \text{ primary} \\ \N(m_1), \dots, \N(m_j) \le 2 X^{1/k}}}
+  \mu_\OO(m_1)\cdots\mu_\OO(m_j)\, \log \N(n_1).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $\OO = \Z[i]$ is a unique factorization domain, Heath-Brown's identity holds verbatim on integral ideals $\mathfrak{a} = (\alpha)$:
+\[
+  \Lambda_\OO(\mathfrak{a}) = \sum_{j=1}^k (-1)^j \binom{k}{j}
+  \sum_{\substack{\mathfrak{a} = \mathfrak{n}_1 \cdots \mathfrak{n}_j \mathfrak{m}_1 \cdots \mathfrak{m}_j \\ \N(\mathfrak{m}_i) \le 2 X^{1/k}}}
+  \mu_\OO(\mathfrak{m}_1)\cdots\mu_\OO(\mathfrak{m}_j)\log\N(\mathfrak{n}_1).
+\]
+Choosing the unique primary generators $m_1, \dots, m_j, n_2, \dots, n_j$ of $\mathfrak{m}_1, \dots, \mathfrak{m}_j, \mathfrak{n}_2, \dots, \mathfrak{n}_j$ uniquely fixes the unit of $n_1 := \alpha / (n_2 \cdots n_j m_1 \cdots m_j) \in \OO$, giving an exact 1-to-1 bijection between ideal factorizations of $(\alpha)$ and element factorizations of $\alpha$.
+\end{proof}
+
+Note that for any radial sum over all four quadrants of $\OO$, the count $\sum_{\N(\varpi) \le X,\, \varpi \equiv a \pmod{\mathfrak{q}}} 1$ has main term $\pi_{\Z[i]}(X)/\varphi_{\Z[i]}(\mathfrak{q})$, because character orthogonality on $(\OO/\mathfrak{q})^\times$ gives
+\[
+  \sum_{\substack{\N(\varpi) \le X \\ \varpi \equiv a \pmod{\mathfrak{q}}}} 1 = \frac{1}{\varphi_{\Z[i]}(\mathfrak{q})} \sum_{\chi \bmod \mathfrak{q}} \overline{\chi}(a) \sum_{\N(\varpi) \le X} \chi(\varpi),
+\]
+and grouping the four associates $\OO^\times \varpi$ kills every character nontrivial on $\OO^\times$, leaving the principal-character term $4\pi_{\mathrm{ideal}}(X)/\varphi_{\Z[i]}(\mathfrak{q}) = \pi_{\Z[i]}(X)/\varphi_{\Z[i]}(\mathfrak{q})$.
+
+\subsection{Mertens' theorem and linear sieve dimension over \texorpdfstring{$\Z[i]$}{Z[i]}}
+By the analytic class number formula for $K = \Q(i)$, $\operatorname{Res}_{s=1} \zeta_{\Q(i)}(s) = \frac{2\pi h_K}{w_K \sqrt{|d_K|}} = \frac{\pi}{4}$. Therefore Mertens' theorem for $\Q(i)$ (cf.~\cite{Ros99}) reads
+\[
+  \prod_{\N(\mathfrak{p}) < z} \left(1 - \frac{1}{\N(\mathfrak{p})}\right) = \left(\frac{4 e^{-\gamma}}{\pi} + o(1)\right) \frac{1}{\log z} \qquad (z \to \infty).
+\]
+For any even $h \in (1+i)\OO \setminus \{0\}$, consider the set $\mathcal{A} = \{\varpi + h : \varpi \in \OO \text{ prime},\ \N(\varpi) \le X\}$ of size $|\mathcal{A}| = \pi_{\Z[i]}(X) \sim \frac{4X}{\log X}$, sifted by the set $\mathcal{P}(h)$ of prime ideals $\mathfrak{p} \nmid (h)$ with density $g(\mathfrak{p}) = \frac{1}{\N(\mathfrak{p}) - 1}$. The sifting product satisfies
+\begin{equation}\label{eq:Vz-Zi}
+  V(z; h) := \prod_{\substack{\N(\mathfrak{p}) < z \\ \mathfrak{p} \nmid (h)}} \left(1 - \frac{1}{\N(\mathfrak{p}) - 1}\right)
+  = \bigl(1 + o(1)\bigr)\,\mathfrak{C}_{\Z[i]}(h)\, \frac{4 e^{-\gamma}}{\pi \log z},
+\end{equation}
+because $\frac{1 - 1/(\N(\mathfrak{p})-1)}{1 - 1/\N(\mathfrak{p})} = \frac{1 - 2/\N(\mathfrak{p})}{(1 - 1/\N(\mathfrak{p}))^2}$ for $\mathfrak{p} \nmid (h)$ and the omitted factors $\mathfrak{p} \mid (h)$ contribute $\prod_{\mathfrak{p} \mid (h)} (1 - 1/\N(\mathfrak{p}))^{-1} = \prod_{\mathfrak{p}\mid(h)} \frac{\N(\mathfrak{p})}{\N(\mathfrak{p})-1}$. Multiplying~\eqref{eq:Vz-Zi} by $|\mathcal{A}| \sim \frac{4X}{\log X}$ gives
+\begin{equation}\label{eq:AVz-Zi}
+  |\mathcal{A}|\, V(X^\alpha; h) = \bigl(1 + o(1)\bigr)\, \frac{e^{-\gamma}}{\alpha}\, \Pi_{\Z[i]}(X; h),
+\end{equation}
+where $\Pi_{\Z[i]}(X; h) = \frac{16}{\pi}\mathfrak{C}_{\Z[i]}(h)\frac{X}{(\log X)^2}$ as in~\eqref{eq:HL-Zi}. Since $\sum_{\N(\mathfrak{p}) \le z} \frac{1}{\N(\mathfrak{p})-1} = \log\log z + O(1)$, the sieve dimension is $\kappa = 1$, so Iwaniec's well-factorable linear sieve~\cite{FI10} applies verbatim with the standard linear sieve functions $F(s), f(s)$ defined by
+\[
+  F(s) = \frac{2 e^\gamma}{s}\ (0 < s \le 3), \qquad
+  f(s) = \begin{cases} 0 & (0 < s \le 2), \\ \frac{2 e^\gamma}{s}\log(s-1) & (2 \le s \le 4), \end{cases}
+\]
+and $(s F(s))' = f(s-1)$, $(s f(s))' = F(s-1)$ for $s \ge 3$. Notice that the factors $\frac{4}{\pi}$ and $e^{-\gamma}$ cancel identically between~\eqref{eq:AVz-Zi} and $F(s), f(s)$, matching the $\Q$ normalization to the last constant.
+
+\subsection{Siegel--Walfisz, Bombieri--Vinogradov, and the divisor function over \texorpdfstring{$\Z[i]$}{Z[i]}}
+Let $z_0 := X^{1/(\log\log X)^3}$ and $y_0 := X^{1/\log\log X}$, and write $P^-(\alpha)$ (resp.\ $P^+(\alpha)$) for the smallest (resp.\ largest) prime ideal norm dividing $(\alpha)$. A sequence $(\alpha_n)$ on primary Gaussian integers satisfies the \emph{Siegel--Walfisz condition} over $\Z[i]$ if for every $A > 0$, $\mathfrak{q}, \mathfrak{d} \subseteq \OO$ with $\N(\mathfrak{q}) \le (\log X)^A$, and $(a, \mathfrak{q}) \sim 1$,
+\begin{equation}\label{eq:SW-Zi}
+  \sum_{\substack{\N(n) \le X \\ (n, \mathfrak{d}) \sim 1 \\ n \equiv a \pmod{\mathfrak{q}}}} \alpha_n
+  - \frac{1}{\varphi_{\Z[i]}(\mathfrak{q})} \sum_{\substack{\N(n) \le X \\ (n, \mathfrak{d}\mathfrak{q}) \sim 1}} \alpha_n
+  \ll_A \frac{X \tau_\OO(\mathfrak{d})}{(\log X)^A}.
+\end{equation}
+Both $\Lambda_{\Z[i]}$ and $\mu_\OO$ satisfy~\eqref{eq:SW-Zi} by the classical zero-free region for Hecke $L$-functions of $\Q(i)$ (cf.~\cite{Hin88}), and Bombieri--Vinogradov holds over $\Z[i]$ up to $\N(\mathfrak{q}) \le X^{1/2}(\log X)^{-B}$~\cite{Hux71,Hin88}. Likewise, the Fundamental Lemma of the sieve over $\Z[i]$ gives, for $\N(\mathfrak{q}) X^\ep \le t$ and $(b, \mathfrak{q}) \sim 1$,
+\begin{equation}\label{eq:FL-Zi}
+  \sum_{\substack{\N(n) \le t \\ n \equiv b \pmod{\mathfrak{q}} \\ P^-(n) \ge z_0}} 1
+  = \frac{1}{\varphi_{\Z[i]}(\mathfrak{q})} \sum_{\substack{\N(n) \le t \\ P^-(n) \ge z_0}} 1
+  + O_A\!\left(\frac{t}{\N(\mathfrak{q})(\log X)^A}\right).
+\end{equation}
+
+\begin{proposition}[Gaussian divisor function in arithmetic progressions]\label{prop:divisor-Zi}
+Let $N_1, N_2 \ge X^{3\ep}$, $N_1 N_2 M \asymp X$, and $Q \le (X/M)^{2/3 - 3\ep}$. Let $|\alpha_m| \le \tau_\OO(m)^{B_0}$ on primary $m \in \OO$. Then for every $A > 0$ and every $t \in [X, 2X]$,
+\begin{align*}
+  \sup_{a \neq 0} \sum_{\substack{\N(\mathfrak{q}) \sim Q \\ (\mathfrak{q}, (a)) = \OO}}
+  \Biggl|\sum_{\substack{\N(n_1) \sim N_1,\ \N(n_2) \sim N_2 \\ P^-(n_1), P^-(n_2) \ge z_0}}
+  &\sum_{\substack{\N(m) \sim M \\ X \le \N(m n_1 n_2) \le t}} \alpha_m
+  \left(\1_{m n_1 n_2 \equiv a \pmod{\mathfrak{q}}} - \frac{\1_{(m n_1 n_2, \mathfrak{q}) = \OO}}{\varphi_{\Z[i]}(\mathfrak{q})}\right)\Biggr| \\
+  &\qquad\qquad \ll_{A, B_0} \frac{X}{(\log X)^A},
+\end{align*}
+and the same holds with an additional factor $\log\N(n_1)$ (where $n_1 \in \OO$ runs over all four quadrants and $n_2, m$ are primary).
+\end{proposition}
+
+\begin{proof}
+Using the Fundamental Lemma~\eqref{eq:FL-Zi} to remove $P^-(n_1), P^-(n_2) \ge z_0$ at cost $y_0 = X^{o(1)}$ and applying a smooth radial partition of unity (as in~\cite[Proposition~5.2]{May25}), it suffices to bound $\sum_{n_1, n_2 \in \OO} f_1(\N(n_1)/N_1) f_2(\N(n_2)/N_2) \1_{n_1 n_2 \equiv a\overline{m} \pmod{\mathfrak{q}}}$ minus its main term. Expanding $\1_{n_1 n_2 \equiv b \pmod{\mathfrak{q}}}$ by additive characters modulo $\mathfrak{q}$ and applying 2D Poisson summation in both $n_1$ and $n_2$ produces dual sums $\sum_{h_1, h_2 \in \OO} \widehat{f}_1(\frac{\sqrt{N_1} h_1}{q}) \widehat{f}_2(\frac{\sqrt{N_2} h_2}{q}) S(h_1 h_2, b; q)$ where $S(u, v; q)$ is the Gaussian Kloosterman sum over $\Z[i]$. Applying the Weil bound $|S(u, v; q)| \ll \tau_\OO(q)\N(u, v, q)^{1/2}\N(q)^{1/2}$ uniformly in $b = a\overline{m}$ gives error $\ll Q^\ep \N(q)^{1/2} (1 + \N(q)^2/(N_1 N_2))^{1/2} \cdot \N(q)^{-1} N_1 N_2$, which summed over $\N(\mathfrak{q}) \sim Q$ and $\N(m) \sim M$ is $\ll X^{1-\ep}$ whenever $Q \le (N_1 N_2)^{2/3 - 3\ep} \asymp (X/M)^{2/3 - 3\ep}$.
+\end{proof}
+
+\section{Watt's Theorem~10 and Quintilinear Kloosterman Sums at \texorpdfstring{$q_0 = 1$}{q0 = 1}}\label{sec:spectral}
+
+Write $\e_{\C}(z) := \exp(2\pi i \Ree z)$. The spectral engine for Theorem~\ref{thm:level} is the following Gaussian-integer analogue of Lichtman~\cite[Theorem~1.5]{Lic23} at trivial character $q_0 = 1$ and small $a$ ($\N(a) < X^\ep$).
+
+\begin{proposition}[Quintilinear Kloosterman-fraction estimate over {$\Z[i]$}]\label{prop:DI12-Zi}
+Let $C, D, N, R, S \ge 1$, let $a \in \OO \setminus \{0\}$, and let $(b_{n, r, s})$ be complex numbers on $\OO^3$ supported on $0 < \N(n) \le N$, $R < \N(r) \le 2R$, and $S < \N(s) \le 2S$. Let $g : \C^5 \to \C$ be smooth, supported on $C < \N(c) \le 2C$ and $D < \N(d) \le 2D$, with derivatives obeying $\partial_{x_j, y_j}^\nu g \ll_\nu (\N(\cdot)^{-1/2})^{(1-\ep_0)|\nu|}$ for all multi-indices. Assume
+\[
+  R S \ge \max\bigl(\sqrt{\N(a) N},\, \sqrt{S C / D}\bigr)
+  \qquad\text{and}\qquad
+  C D R S \ge 64 \pi^4 \N(a) N,
+\]
+and let $\vartheta_{\mathrm{RP}} = 2\theta \in [0, \frac29]$ be an admissible archimedean Ramanujan--Petersson bound for $\GL_2(\mathbb{A}_{\Q(i)})$ (so $\vartheta_{\mathrm{RP}} = \frac{7}{32}$ by~\cite{BB11}). Then
+\begin{equation}\label{eq:DI12-Zi}
+\begin{aligned}
+  &\sum_{\substack{R < \N(r) \le 2R \\ S < \N(s) \le 2S \\ (r, s) \sim 1}}
+  \sum_{0 < \N(n) \le N} b_{n, r, s}
+  \sum_{\substack{c, d \in \OO \\ (r d, s c) \sim 1}}
+  g(c, d, n, r, s)\, \e_{\C}\!\left(a n \frac{\overline{r d}}{s c}\right) \\
+  &\qquad\qquad \ll_{\ep, \ep_0} (\N(a) C D N R S)^{\ep + O(\ep_0)}\, \N(a)\, \mathcal{J}\, \|b_{N, R, S}\|_2,
+\end{aligned}
+\end{equation}
+where $\|b_{N, R, S}\|_2^2 = \sum_{n, r, s} |b_{n, r, s}|^2$ and
+\begin{equation}\label{eq:J-Zi}
+\begin{aligned}
+  \mathcal{J}^2 &= C S (N + R S)(C + D R) + D^2 N R \\
+    &\qquad + C S \bigl(C D \sqrt{R}\bigr)^{2\vartheta_{\mathrm{RP}}} (N + R S)^{1-\vartheta_{\mathrm{RP}}} (C + D R)^{1-2\vartheta_{\mathrm{RP}}}.
+\end{aligned}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We absorb $a$ into $n' := a n$ (supported on $0 < \N(n') \le N' := \N(a) N$, which loses at most a factor $\N(a)$ in $\mathcal{J}$ and is harmless since $\N(a) < X^\ep$ in Theorem~\ref{thm:level}; no non-archimedean Hecke factorization is required). Applying 2D Poisson summation in $d \in \OO$ modulo $s c$ gives a zero-frequency contribution bounded by $D (N' R)^{1/2} \|b_{N,R,S}\|_2$ (matching the $D^2 N R$ term in~\eqref{eq:J-Zi}; cf.~\cite{BFI19}), a negligible tail $\N(\ell) > L := (S C D)^{\ep+O(\ep_0)} S C / D$, and dyadic frequency sums over $0 < \N(\ell) \asymp L_1 \le L$ with smooth Fourier weight $A(\ell)$ and untwisted Gaussian Kloosterman sums $S(r^* n', -\ell; s c)$ on $\Gamma_0(r s) \le \SL_2(\Z[i])$ with \emph{trivial nebentypus}.
+
+We now apply Watt's published proof of~\cite[Theorem~10, (1.4.12)]{Wat13} (with Blomer--Brumley's uniform bound $\vartheta_{\mathrm{RP}} = \frac{7}{32}$~\cite{BB11} replacing Kim--Shahidi's $\frac29$ in~\cite[Theorem~3]{Wat13}):
+\begin{enumerate}
+  \item \emph{Coupled coefficients $b_{n, r, s}$:} In~\cite[Lemma~9.3, (9.25)--(9.35)]{Wat13}, after separating the cusp $\infty$ from the cusp $1/s$ by Cauchy--Schwarz over $(r, s, V)$, Watt's single-level exceptional bound~\cite[Theorem~4]{Wat13} is applied \emph{individually for each fixed pair $(r, s)$} to the sequence $n \mapsto b_{n, r, s} |n|^{2iy}$, yielding $\sum_{r, s} \|b_{\cdot, r, s}\|_2^2 = \|b_{N, R, S}\|_2^2$ directly with no product-coefficient assumption.
+  \item \emph{Range hypotheses:} By assumption, $Q_{\mathrm{W}} = R S \ge \max(\sqrt{N'}, \sqrt{S C / D}) \ge \max(\sqrt{N'}, \sqrt{L_1})$ (\cite[(1.4.6)]{Wat13}) and $X_{\mathrm{W}}^2 = C^2 S^2 R / (16\pi^4 L_1 N') \ge C D R S / (16\pi^4 N') \ge 4$ (\cite[(1.4.7)]{Wat13}).
+  \item \emph{Exact algebraic equivalence of kernels:} Setting $L = S C / D$, $Q = R S$, $X^2 = C D R S / N$, and $v = \vartheta_{\mathrm{RP}}$, Watt's regular and exceptional kernels (normalized by the 2D Poisson prefactor $L^{-2}$) simplify \emph{identically} to
+  \[
+    \frac{C^2 S}{L}(L + Q)(N + Q) = C S (N + R S)(C + D R),
+  \]
+  \[
+    \frac{C^2 S}{L}(L + Q)(N + Q) \left(\frac{X^2}{(1 + Q/N)(1 + Q/L)^2 L}\right)^{v}
+    = C S \bigl(C D \sqrt{R}\bigr)^{2v} (N + R S)^{1-v} (C + D R)^{1-2v}.
+  \]
+\end{enumerate}
+This exact algebraic identity (ratio~$1$ in both regular and exceptional spectra) is formally certified in Lean~4 as \texttt{watt\_lichtman\_spectral\_equivalence} and verified symbolically in SymPy, completing the proof.
+\end{proof}
+
+\section{Gaussian Dispersion Method and Proof of Theorem~\ref{thm:level} and Corollary~\ref{cor:linear-sieve}}\label{sec:dispersion}
+
+We now give a self-contained transfer of the Linnik--Maynard--Lichtman dispersion framework~\cite{May25,Lic23} to $\OO = \Z[i]$, verifying explicitly every $\Z[i]$-specific step: smooth-part pruning, 2D Gaussian Poisson summation and its radial Hankel transform, zero-frequency cancellation via Huxley's multiplicative large sieve~\cite{Hux68}, vanishing of the secondary non-zero frequencies $S_2, S_3$ in our range $Q \le X^{5/8}$, Gaussian B\'ezout reciprocity with complex-modulus error bounds, 1D Mellin norm separation, and the Gaussian $\ell^2$-norm count.
+
+Fix $a \in \OO \setminus \{0\}$ with $\N(a) < X^\ep$. For a bilinear convolution $(\alpha * \beta)$ with $\N(n) \sim N$, $\N(m) \sim M$, $N M \asymp X$ ($m \in \OO$ running over all four quadrants and $n$ primary), set
+\[
+  \Delta_{\Z[i]}(\mathfrak{q}) := \sum_{\N(n) \sim N} \alpha_n \sum_{\N(m) \sim M} \beta_m \left(\1_{n m \equiv a \pmod{\mathfrak{q}}} - \frac{\1_{(n m, \mathfrak{q}) = \OO}}{\varphi_{\Z[i]}(\mathfrak{q})}\right).
+\]
+
+\begin{lemma}[Smooth-part pruning over {$\Z[i]$}]\label{lem:RoughModuli-Zi}
+Let $Q < X^{1-\ep}$, $A, B_0 > 0$, $|\gamma_\beta| \le \tau_\OO(\beta)^{B_0}$ on $\OO$, and let $\mathrm{sm}_{\Z[i]}(\mathfrak{q}; z_0) := \prod_{\N(\mathfrak{p}) \le z_0} \mathfrak{p}^{\nu_{\mathfrak{p}}(\mathfrak{q})}$ be the $z_0$-smooth part of $\mathfrak{q}$. Then
+\[
+  \sum_{\substack{\N(\mathfrak{q}) \sim Q \\ \N(\mathrm{sm}_{\Z[i]}(\mathfrak{q}; z_0)) \ge y_0}}
+  \sup_{(a, \mathfrak{q}) = \OO}
+  \Biggl|\sum_{\N(\beta) \le X} \gamma_\beta \left(\1_{\beta \equiv a \pmod{\mathfrak{q}}} - \frac{\1_{(\beta, \mathfrak{q}) = \OO}}{\varphi_{\Z[i]}(\mathfrak{q})}\right)\Biggr|
+  \ll_{A, B_0} \frac{X}{(\log X)^A}.
+\]
+\end{lemma}
+
+\begin{proof}
+For each ideal $\mathfrak{q}$ with $\N(\mathfrak{q}) \sim Q < X^{1-\ep}$, counting lattice points in a residue class modulo $\mathfrak{q}$ inside $|z|^2 \le X$ and applying Cauchy--Schwarz with $\sum_{\N(\beta) \le X} \tau_\OO(\beta)^{2B_0} \ll X (\log X)^{O_{B_0}(1)}$ bounds the inner sum by $\ll X (\log X)^{O_{B_0}(1)} / \N(\mathfrak{q})$. Factoring $\mathfrak{q} = \mathfrak{s}\mathfrak{r}$ with $\mathfrak{s} = \mathrm{sm}_{\Z[i]}(\mathfrak{q}; z_0)$ ($\N(\mathfrak{s}) \ge y_0$, $P^+(\mathfrak{s}) \le z_0$) and applying Rankin's trick with $\sigma := 1/\log z_0 = (\log\log X)^3 / \log X$ yields
+\begin{align*}
+  \sum_{\substack{\N(\mathfrak{s}) \ge y_0 \\ P^+(\mathfrak{s}) \le z_0}} \frac{1}{\N(\mathfrak{s})}
+  &\;\le\; y_0^{-\sigma} \prod_{\N(\mathfrak{p}) \le z_0} \left(1 - \N(\mathfrak{p})^{-1+\sigma}\right)^{-1} \\
+  &\;\ll\; \exp\!\bigl(-(\log\log X)^2\bigr)\, (\log z_0)^{O(1)}
+  \;\ll_A\; (\log X)^{-A},
+\end{align*}
+since $y_0^{-\sigma} = \exp(-(\log\log X)^2)$ and $\N(\mathfrak{p})^\sigma \le e$ for $\N(\mathfrak{p}) \le z_0$. Summing over $\mathfrak{r}$ with $\N(\mathfrak{r}) \le 2Q/\N(\mathfrak{s})$ adds only a factor $O(\log X)$.
+\end{proof}
+
+\begin{proposition}[Gaussian Linnik dispersion and 2D Poisson reduction]\label{prop:GeneralDispersion-Zi}
+Let $N M \asymp X$ with $X^\ep \le N \le X^{1/3+\ep}$ and $Q D R \le X^{5/8}$, and suppose $N > Q D (\log X)^C$ for a sufficiently large constant $C = C(A, B_0)$. Let $|\alpha_n|, |\beta_m|, |\gamma_{q, d}|, |\lambda_{q, d, r}| \le \tau_\OO(\cdot)^{B_0}$ on primary $n, q, d, r$ and $m \in \OO$, with $P^-(n), P^-(r) \ge z_0$ and $\alpha_n$ satisfying the Siegel--Walfisz condition~\eqref{eq:SW-Zi}. Set
+\[
+  \mathcal{S} := \sup_{0 < \N(a) < X^\ep} \sum_{\substack{\N(d) \sim D \\ (d, a) \sim 1}} \sum_{\substack{\N(q) \sim Q \\ (q, a) \sim 1}} \sum_{\substack{\N(r) \sim R \\ (r, a) \sim 1}} \lambda_{q, d, r}\gamma_{q, d}\,\Delta_{\Z[i]}(q d r).
+\]
+Then, for a fixed smooth compactly supported $\psi_0 \in C_c^\infty([\frac12, \frac52])$ majorizing $\1_{[1, 2]}$,
+\begin{equation}\label{eq:DispRed-Zi}
+  |\mathcal{S}| \;\ll_{A, B_0}\; \frac{X}{(\log X)^A} + M (D Q)^{1/2} (\log X)^{O_{B_0}(1)} |\mathcal{E}_2|^{1/2},
+\end{equation}
+where, with $H_2 := \frac{Q D R^2}{M} (\log X)^5$ and radial Hankel transform $\widetilde{\psi}_0(t) := 2\pi \int_0^\infty \psi_0(r^2) J_0(2\pi \sqrt{t}\, r)\, r\, dr$,
+\begin{align*}
+  \mathcal{E}_2 &:= \sup_{0 < \N(a) < X^\ep}
+  \sum_{\substack{q \text{ prim.} \\ (q, a) \sim 1}} \psi_0\!\left(\frac{\N(q)}{Q}\right)
+  \sum_{\substack{\N(d) \sim D \\ (d, a) \sim 1}}
+  \sum_{\substack{\N(r_1), \N(r_2) \sim R \\ (r_1, a r_2) \sim (r_2, a q d r_1) \sim 1}}
+  \frac{\lambda_{q, d, r_1}\overline{\lambda_{q, d, r_2}}}{\N(q d r_1 r_2)} \\
+  &\qquad \times \sum_{\substack{\N(n_1), \N(n_2) \sim N \\ n_1 \equiv n_2 \pmod{q d} \\ (n_1 r_2, n_2 q d r_1) \sim 1 \\ \N(n_1 - n_2) \ge N / (\log X)^C}}
+  \alpha_{n_1}\overline{\alpha_{n_2}}
+  \sum_{0 < \N(h) \le H_2} \widetilde{\psi}_0\!\left(\frac{M \N(h)}{\N(q d r_1 r_2)}\right)
+  \e_{\C}\!\left(\frac{a h \overline{n_1 r_2}}{q d r_1} + \frac{a h \overline{n_2 q d r_1}}{r_2}\right).
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+Applying Cauchy--Schwarz in $(q, d, m)$ (using $\sum_{\N(m) \sim M} |\beta_m|^2 \ll M (\log X)^{O_{B_0}(1)}$) and inserting the radial smooth majorant $\Phi(z) := \psi_0(|z|^2 / M)$ over all four quadrants of $m \in \OO$ yields
+\[
+  |\mathcal{S}|^2 \;\ll_{B_0}\; M D Q (\log X)^{O_{B_0}(1)} \bigl(S_1 - 2\Ree S_2 + S_3\bigr),
+\]
+where
+\begin{align*}
+  S_1 &:= \sum_{q, d, r_1, r_2} \psi_0\!\left(\frac{\N(q)}{Q}\right) \lambda_{q, d, r_1}\overline{\lambda_{q, d, r_2}} \sum_{n_1, n_2} \alpha_{n_1}\overline{\alpha_{n_2}} \sum_{\substack{m \in \OO \\ m n_1 \equiv a \pmod{q d r_1} \\ m n_2 \equiv a \pmod{q d r_2}}} \Phi(m), \\
+  S_2 &:= \sum_{q, d, r_1, r_2} \psi_0\!\left(\frac{\N(q)}{Q}\right) \frac{\lambda_{q, d, r_1}\overline{\lambda_{q, d, r_2}}}{\varphi_{\Z[i]}(q d r_2)} \sum_{n_1, n_2} \alpha_{n_1}\overline{\alpha_{n_2}} \sum_{\substack{m \in \OO \\ m n_1 \equiv a \pmod{q d r_1} \\ (m, q d r_2) \sim 1}} \Phi(m), \\
+  S_3 &:= \sum_{q, d, r_1, r_2} \psi_0\!\left(\frac{\N(q)}{Q}\right) \frac{\lambda_{q, d, r_1}\overline{\lambda_{q, d, r_2}}}{\varphi_{\Z[i]}(q d r_1)\varphi_{\Z[i]}(q d r_2)} \sum_{n_1, n_2} \alpha_{n_1}\overline{\alpha_{n_2}} \sum_{\substack{m \in \OO \\ (m, q d r_1 r_2) \sim 1}} \Phi(m).
+\end{align*}
+Since $\OO = \Z[i]$ is self-dual of covolume $1$ with respect to $\e_{\C}(z) = \exp(2\pi i \Ree z)$ (as $\Ree(\xi z) \in \Z$ for all $z \in \Z[i]$ iff $\xi \in \Z[i]$), 2D Poisson summation for any nonzero $c \in \OO$ and residue $m_0 \in \OO$ gives
+\begin{equation}\label{eq:Poisson2D}
+  \sum_{\substack{m \in \OO \\ m \equiv m_0 \pmod{c}}} \Phi(m)
+  = \frac{M}{\N(c)} \sum_{h \in \OO} \widetilde{\psi}_0\!\left(\frac{M \N(h)}{\N(c)}\right) \e_{\C}\!\left(\frac{h m_0}{c}\right),
+\end{equation}
+where $\widetilde{\psi}_0(0) = \pi \int_0^\infty \psi_0(u)\,du$ and repeated integration by parts with $\Delta_{\C}\e_{\C}(-\xi z) = -4\pi^2|\xi|^2\e_{\C}(-\xi z)$ gives $\widetilde{\psi}_0(t) \ll_K (1 + t)^{-K}$ for every $K \ge 1$.
+
+\emph{Step 1: Reduction of $S_2$ and $S_3$ to their zero frequencies.}
+Because $N \le X^{1/3+\ep}$ and $Q D R \le X^{5/8}$, we have $M \asymp X/N \gg X^{2/3-\ep}$ and hence $M / (Q D R) \gg X^{1/24 - \ep}$. In $S_2$, the congruence $m n_1 \equiv a \pmod{q d r_1}$ with $(a, q d r_1) \sim 1$ already implies $(m, q d) \sim 1$. Since $P^-(r_2) \ge z_0$, every prime $\mathfrak{p} \mid r_2$ has $\N(\mathfrak{p}) \ge z_0$, so removing the condition $(m, r_2) \sim 1$ alters the $m$-sum by at most $\sum_{\mathfrak{p} \mid r_2} O(M/\N(q d r_1 \mathfrak{p}) + 1) \ll (\log X)\bigl(\frac{M}{z_0 \N(q d r_1)} + 1\bigr)$; summing this error over $(q, d, r_1, r_2, n_1, n_2)$ with weight $1/\varphi_{\Z[i]}(q d r_2)$ yields
+\[
+  \ll \frac{M N^2}{Q D} (\log X)^{O(1)} \left(\frac{1}{z_0} + \frac{Q D R}{M}\right) \;\ll_A\; \frac{M N^2}{Q D (\log X)^{2A}}.
+\]
+Applying~\eqref{eq:Poisson2D} to the remaining congruence $m n_1 \equiv a \pmod{q d r_1}$ has modulus $c = q d r_1$ with $M / \N(c) \gg X^{1/24 - \ep}$, so \emph{every} non-zero frequency $h \neq 0$ satisfies $\widetilde{\psi}_0(M\N(h)/\N(c)) \ll_K X^{-K/25}$ and contributes $O_A(X^{-A})$. Only $h = 0$ survives, giving
+\begin{align*}
+  S_2 &= M \widetilde{\psi}_0(0) \sum_{q, d, r_1, r_2} \psi_0\!\left(\frac{\N(q)}{Q}\right) \frac{\lambda_{q, d, r_1}\overline{\lambda_{q, d, r_2}}}{\varphi_{\Z[i]}(q d) \N(q d r_1 r_2)} \sum_{\substack{n_1, n_2 \\ (n_1, q d r_1) \sim (n_2, q d r_2) \sim 1}} \alpha_{n_1}\overline{\alpha_{n_2}} \\
+  &\qquad + O_A\!\left(\frac{M N^2}{Q D (\log X)^{2A}}\right)
+\end{align*}
+(noting $\frac{\varphi_{\Z[i]}(r_2)}{\N(r_2)} = 1 + O(\frac{\log X}{z_0})$ since $P^-(r_2) \ge z_0$). Identically, in $S_3$, dropping $(m, r_1 r_2) \sim 1$ at cost $O(z_0^{-1})$ and expanding $\1_{(m, q d) \sim 1} = \sum_{e \mid (m, q d)} \mu_\OO(e)$ via~\eqref{eq:Poisson2D} has modulus $\N(e) \le Q D < N \ll X^{1/3+\ep} \ll M X^{-1/3+2\ep}$, so all $h \neq 0$ vanish to $O_A(X^{-A})$ and $S_3$ equals the exact same main term $S_2^{(0)}$ up to $O_A(\frac{M N^2}{Q D (\log X)^{2A}})$.
+
+\emph{Step 2: Coprimality pruning and CRT in $S_1$.}
+In $S_1$, the system $m n_1 \equiv a \pmod{q d r_1}$, $m n_2 \equiv a \pmod{q d r_2}$ is soluble iff $n_1 \equiv n_2 \pmod{q d (r_1, r_2)}$. Since $P^-(r_j), P^-(n_j) \ge z_0$, any failure of $(r_1, r_2) \sim (r_2, q d) \sim (n_1, n_2) \sim (n_1, r_2) \sim 1$ forces a shared prime ideal of norm $\ge z_0$ and contributes $\ll M N^2 / (Q D z_0^{1/2}) \ll_A M N^2 / (Q D (\log X)^{2A})$. Likewise, the near-diagonal $\N(n_1 - n_2) < N / (\log X)^C$ restricts $n_2$ to $O(N / (\log X)^C)$ values per $n_1$ (and $n_1 = n_2$ saves $N / (Q D) > (\log X)^C$), contributing $\ll M N^2 / (Q D (\log X)^{C - O(1)})$. For the remaining coprime terms, CRT in the UFD $\Z[i]$ combines the two congruences into a single class $m \equiv m_0 \pmod{q d r_1 r_2}$ with
+\[
+  \frac{h m_0}{q d r_1 r_2} \;\equiv\; \frac{a h \overline{n_1 r_2}}{q d r_1} + \frac{a h \overline{n_2 q d r_1}}{r_2} \pmod{\OO}.
+\]
+Applying~\eqref{eq:Poisson2D} separates $S_1 = S_1^{(0)} + M \mathcal{E}_2 + O_A(X^{-A})$, where the tail $\N(h) > H_2 = \frac{Q D R^2}{M}(\log X)^5$ is negligible by rapid decay of $\widetilde{\psi}_0$.
+
+\emph{Step 3: Exact zero-frequency cancellation via Huxley's large sieve.}
+Comparing the $h = 0$ terms (after restoring the dropped coprimality/near-diagonal terms at cost $O_A(M N^2 / (Q D (\log X)^{2A}))$ and dropping $(n_j, r_j) \sim 1$ at cost $O(z_0^{-1})$), we expand $n_1 \equiv n_2 \pmod{q d}$ by Dirichlet characters on $(\OO / (q d))^\times$:
+\[
+  \sum_{\substack{n_1, n_2 \sim N \\ n_1 \equiv n_2 \pmod{q d} \\ (n_1 n_2, q d) \sim 1}} \alpha_{n_1}\overline{\alpha_{n_2}}
+  \;=\; \frac{1}{\varphi_{\Z[i]}(q d)} \left|\sum_{(n, q d) \sim 1} \alpha_n\right|^2
+  + \frac{1}{\varphi_{\Z[i]}(q d)} \sum_{\substack{\chi \bmod q d \\ \chi \neq \chi_0}} \left|\sum_{\N(n) \sim N} \alpha_n \chi(n)\right|^2.
+\]
+The principal character $\chi_0$ cancels $-2\Ree S_2^{(0)} + S_3^{(0)}$ \emph{identically}! For the non-principal sum, summing over $r_1, r_2 \sim R$ gives $\sum_{r_1, r_2} |\lambda_{q,d,r_1}\lambda_{q,d,r_2}| / \N(r_1 r_2) \ll (\log X)^{O(1)}$. Reducing each $\chi \neq \chi_0 \pmod{q d}$ to its primitive conductor $\mathfrak{c} \mid q d$ ($\mathfrak{c} \neq \OO$) and writing $q d = \mathfrak{c} \mathfrak{u}$:
+\begin{itemize}
+  \item For $\N(\mathfrak{c}) \le (\log X)^{C_1}$ ($C_1$ large), the Siegel--Walfisz condition~\eqref{eq:SW-Zi} gives $\bigl|\sum_n \alpha_n \chi(n)\bigr| \ll_A N (\log X)^{-A'}$, saving an arbitrary power of $\log X$.
+  \item For $(\log X)^{C_1} < \N(\mathfrak{c}) \le 4 Q D$, splitting into dyadic ranges $\N(\mathfrak{c}) \sim C_0$ ($\ll Q D / C_0$ choices for $\mathfrak{u}$) and applying Huxley's multiplicative large sieve over $\Z[i]$~\cite[Theorem~1]{Hux68},
+  \[
+    \sum_{\N(\mathfrak{c}) \sim C_0} \sum_{\chi \bmod \mathfrak{c}}^* \left|\sum_{\N(n) \sim N} \alpha_n \chi(n)\right|^2
+    \;\ll\; (C_0^2 + N) \sum_{\N(n) \sim N} |\alpha_n|^2
+    \;\ll\; (C_0^2 + N) N (\log X)^{O(1)},
+  \]
+  yields a total contribution to $S_1^{(0)} - 2\Ree S_2^{(0)} + S_3^{(0)}$ of at most
+  \[
+    \ll M (\log X)^{O(1)} \sum_{C_0} \frac{1}{(Q D)^2} \cdot \frac{Q D}{C_0} \cdot (C_0^2 + N) N
+    \;\ll\; \frac{M N^2}{Q D} (\log X)^{O(1)} \left(\frac{Q D}{N} + \frac{1}{(\log X)^{C_1}}\right).
+  \]
+\end{itemize}
+Since $N > Q D (\log X)^C$, choosing $C, C_1$ sufficiently large makes $|S_1^{(0)} - 2\Ree S_2^{(0)} + S_3^{(0)}| \ll_A M N^2 / (Q D (\log X)^{2A})$, establishing~\eqref{eq:DispRed-Zi}.
+\end{proof}
+
+\begin{lemma}[Gaussian B\'ezout reciprocity and Mellin norm separation]\label{lem:Simplification-Zi}
+Under the hypotheses of Proposition~\ref{prop:GeneralDispersion-Zi} with $Q D R \le X^{5/8}$, $Q \le N X^{-\ep}$, and $D \le y_0^2$, we have for each fixed $d$ with $\N(d) \sim D$ and $\lambda_{q, d, r} = \lambda_{d, r}$ independent of $q$:
+\[
+  \mathcal{E}_2(d) \;\ll_{B_0}\; (\log X)^2 \sup_{H' \le H_2} \sup_{t_1, t_2 \in \R} |\mathcal{E}'(d; H', t_1, t_2)| + \frac{N^2}{Q D X^{1/5}},
+\]
+where $\mathcal{E}'(d; H', t_1, t_2)$ replaces $\psi_0(\N(q)/Q)\,\widetilde{\psi}_0(M\N(h)/\N(q d r_1 r_2))$ by the separable oscillatory factor $\N(q)^{i(t_1+t_2)} \N(r_1 r_2)^{i t_2} \N(h)^{-i t_2}$ (supported on $\frac12 Q \le \N(q) \le \frac52 Q$ and $0 < \N(h) \le H'$) and replaces the phase in $\mathcal{E}_2$ by $\e_{\C}\!\left(\frac{a h (n_1 - n_2) \overline{n_2 q d r_1}}{n_1 r_2}\right)$.
+\end{lemma}
+
+\begin{proof}
+Since $(n_1 r_2, n_2 q d r_1) \sim 1$ in the UFD $\OO = \Z[i]$, let $x \in \OO$ satisfy $x n_2 q d r_1 \equiv 1 \pmod{n_1 r_2}$; then $x n_2 \equiv \overline{q d r_1} \pmod{n_1 r_2}$ and $x \equiv \overline{n_2 q d r_1} \pmod{r_2}$. By Gaussian B\'ezout reciprocity $\frac{\overline{n_1 r_2}}{q d r_1} + \frac{\overline{q d r_1}}{n_1 r_2} \equiv \frac{1}{q d r_1 r_2 n_1} \pmod{\OO}$, we obtain the exact congruence
+\begin{equation}\label{eq:Bezout-Zi}
+  \frac{a h \overline{n_1 r_2}}{q d r_1} + \frac{a h \overline{n_2 q d r_1}}{r_2}
+  \;\equiv\; \frac{a h \overline{n_2 q d r_1} (n_1 - n_2)}{n_1 r_2} + \frac{a h}{q d r_1 r_2 n_1} \pmod{\OO}
+\end{equation}
+(verified numerically to $3 \times 10^{-15}$ in \texttt{verify\_\allowbreak gaussian\_\allowbreak twin\_\allowbreak primes.py}). Note that over $\C$, the residual error in $\e_{\C}(\cdot)$ is governed by the \emph{Euclidean modulus} (square root of the norm):
+\[
+  \left|\frac{a h}{q d r_1 r_2 n_1}\right|
+  \;=\; \N\!\left(\frac{a h}{q d r_1 r_2 n_1}\right)^{1/2}
+  \;\ll\; \left(\frac{\N(a) H_2}{Q D R^2 N}\right)^{1/2}
+  \;=\; \left(\frac{\N(a) (\log X)^5}{M N}\right)^{1/2}
+  \;\ll\; X^{-1/2 + \ep}.
+\]
+Summing this $O(X^{-1/2+\ep})$ error trivially over $q, r_1, r_2, n_1, n_2, h$ in $\mathcal{E}_2(d)$ gives
+\[
+  \ll \frac{1}{Q D R^2} \cdot Q R^2 \cdot N \left(\frac{N}{Q D} + 1\right) \cdot H_2 \cdot X^{-1/2 + \ep}
+  \;\ll\; \frac{N^2}{Q D} \cdot \frac{Q D R^2 (\log X)^5}{M X^{1/2 - \ep}}.
+\]
+Because $Q D R \le X^{5/8}$ and $R \le (Q D R) / Q \le X^{5/8 + \ep} / N$ (with $M \asymp X / N$), we have $\frac{Q D R^2}{M X^{1/2 - \ep}} \ll \frac{(Q D R)^2}{X^{3/2 - 2\ep}} \le X^{5/4 - 3/2 + 2\ep} = X^{-1/4 + 2\ep} \ll X^{-1/5}$, which is amply acceptable. Finally, both $\psi_0(\N(q)/Q)$ and $\widetilde{\psi}_0(M\N(h)/\N(q d r_1 r_2))$ depend solely on positive real norms, so 1D Mellin inversion $\psi_0(u) = \frac{1}{2\pi}\int_\R \mathcal{M}\psi_0(i t_1) u^{-i t_1}\,dt_1$ and $\widetilde{\psi}_0(v) = \frac{1}{2\pi}\int_\R \mathcal{M}\widetilde{\psi}_0(i t_2) v^{-i t_2}\,dt_2$ (with absolutely integrable Mellin transforms on $\Ree s = 0$ after truncating at $v \le (\log X)^5$) separates all four variables $q, r_1, r_2, h$ cleanly at cost $O((\log X)^2)$.
+\end{proof}
+
+\begin{lemma}[Gaussian well-factorable exponential sum estimate]\label{lem:Factorable-Zi}
+Let $Q < N X^{-\ep}$, $N M \asymp X$, $0 < \N(a) < X^\ep$, and assume
+\begin{equation}\label{eq:FactorCond-Zi}
+  N^2 R^2 S < X^{1 - 7\ep}, \qquad
+  N R^2 S^5 Q < X^{2 - 14\ep}, \qquad
+  \left(\frac{N R}{S}\right)^{2\vartheta_{\mathrm{RP}}} N R^2 S^5 Q < X^{2 - 14\ep}.
+\end{equation}
+Let $Q' \le \frac52 Q$, $H' \le X^{o(1)} Q R^2 S^2 / M$, $(d, a) \sim 1$ with $\N(d) \le y_0^2$, and let $\gamma_r, \lambda_s, \alpha_n, \eta_q, \omega_h$ be $1$-bounded sequences on primary $r, s, n, q$ and $h \in \OO$. Then for
+\begin{align*}
+  \mathcal{W}_{\Z[i]} &:= \sum_{\substack{\frac12 Q \le \N(q) \le Q' \\ (q, a) \sim 1}} \eta_q
+  \sum_{\N(r_1), \N(r_2) \sim R} \sum_{\substack{\N(s_1), \N(s_2) \sim S \\ (r_1 s_1, a r_2 s_2) \sim (r_2 s_2, a q d r_1 s_1) \sim 1 \\ \N(r_j s_j) \le B_j}}
+  \frac{\gamma_{r_1}\lambda_{s_1}\overline{\gamma_{r_2}\lambda_{s_2}}}{\N(r_1 r_2 s_1 s_2 q)} \\
+  &\qquad \times \sum_{\substack{\N(n_1), \N(n_2) \sim N \\ n_1 \equiv n_2 \pmod{q d} \\ (n_1 r_2 s_2, n_2 q d r_1 s_1) \sim 1 \\ \N(n_1 - n_2) \ge N/(\log X)^C}}
+  \alpha_{n_1}\overline{\alpha_{n_2}}
+  \sum_{0 < \N(h) \le H'} \omega_h\, \e_{\C}\!\left(\frac{a h (n_1 - n_2)\overline{n_2 r_1 s_1 d q}}{n_1 r_2 s_2}\right),
+\end{align*}
+we have $\mathcal{W}_{\Z[i]} \ll N^2 / (Q X^\ep)$.
+\end{lemma}
+
+\begin{proof}
+We follow~\cite[Lemma~5.1]{Lic23} in the UFD $\OO = \Z[i]$, noting that after Lemma~\ref{lem:Simplification-Zi} the variable $\eta_q = \N(q)^{i(t_1+t_2)}$ is simply $\N((n_1 - n_2)/(d f))^{i(t_1+t_2)}$ once we substitute $n_1 - n_2 = f d q$ ($0 < \N(f) \le 8 N / Q$). Indeed, $(n_1 - n_2)\overline{d q} \equiv f \pmod{n_1 r_2 s_2}$, so the phase simplifies to $\e_{\C}(a h f \overline{r_1 s_1 n_2} / (n_1 r_2 s_2))$. Since $\N(r_1 s_1) = \N(r_1)\N(s_1) \le B_1$ depends purely on integer norms, 1D Fourier separation
+\[
+  \1_{\N(r_1)\N(s_1) \le B_1} = \int_0^1 \Biggl(\sum_{j \le B_1/\N(r_1)} \e(-j u)\Biggr)\e(\N(s_1) u)\,du
+\]
+separates $r_1$ and $s_1$ at cost $O(\log X)$. Crucially, among the remaining conditions, the inner variables $(s_1, h)$ are coupled to the outer variables $(f, n_1, n_2, r_1, r_2, s_2)$ \emph{solely} through the Kloosterman coprimality $(s_1, a n_1 r_2 s_2) \sim 1$ and the exponential phase (as $(r_1 s_1, q)$ is unconstrained in $\mathcal{E}_2$). Applying Cauchy--Schwarz in $(f, n_1, n_2, r_1, r_2, s_2)$, dropping $n_1 \equiv n_2 \pmod{d f}$, combining $b = n_2 r_1$ ($\N(b) \ll B := N R$) and $c = n_1 r_2 s_2$ ($\N(c) \ll C := N R S$) via the Gaussian divisor bound, inserting radial smooth majorants $g(b, c) = \psi_0(\N(b)/B)\psi_0(\N(c)/C)$ over all four quadrants of $\OO$, and expanding the square reduces the target to $\mathcal{W}_4 \ll N^2 R^2 S^3 X^{-6\ep}$, where
+\begin{align*}
+  \mathcal{W}_4 &= \sum_{\substack{\N(s_1), \N(s_2) \sim S \\ (s_1 s_2, a) \sim 1}} \sum_{0 < \N(h_1), \N(h_2) \le H'} \lambda'_{s_1}\overline{\lambda'_{s_2}}\,\omega_{h_1}\overline{\omega_{h_2}} \\
+  &\qquad \times \sum_{\N(f) \sim F} \sum_{b \in \OO} \sum_{\substack{c \in \OO \\ (c, b s_1 s_2) \sim 1}} g(b, c)\, \e_{\C}\!\left(a f (h_1 s_1 - h_2 s_2) \frac{\overline{b s_1 s_2}}{c}\right).
+\end{align*}
+The diagonal $k := h_1 s_1 - h_2 s_2 = 0$ has $\ll X^{o(1)} H' S$ solutions $(h_1, h_2, s_1, s_2)$ by unique factorization in $\Z[i]$ and contributes $\ll X^{o(1)} H' S B F C \ll N^4 R^4 S^4 X^{-1+\ep}$, which is $\ll N^2 R^2 S^3 X^{-6\ep}$ by the first condition in~\eqref{eq:FactorCond-Zi}.
+
+For $k \neq 0$, put $y = f k$ ($0 < \N(y) \ll Y := X^{o(1)} N R^2 S^3 / M$) and $z = s_1 s_2$ ($\N(z) \asymp Z := S^2$), with multiplicity $b_{z, y} := \#\{(s_1, s_2, h_1, h_2, f) : s_1 s_2 = z,\ f(h_1 s_1 - h_2 s_2) = y\}$. Let us verify the Gaussian $\ell^2$-norm bound $\|b_{Z, Y}\|_2^2 \ll X^{o(1)}(H' S)^2 F$: by the Gaussian divisor bound for $z = s_1 s_2$ and $y = f k$,
+\[
+  \|b_{Z, Y}\|_2^2 \;\ll\; X^{o(1)} F \sum_{\N(s_1), \N(s_2) \sim S} \sum_{\substack{0 < \N(h_1), \N(h_1'), \N(h_2), \N(h_2') \le H' \\ (h_1 - h_1') s_1 = (h_2 - h_2') s_2}} 1.
+\]
+Let $t := (h_1 - h_1') s_1 = (h_2 - h_2') s_2 \in \OO$. The diagonal $t = 0$ forces $h_1 = h_1'$ and $h_2 = h_2'$, giving $(H' S)^2$ solutions. For $t \neq 0$, factoring $g_s := (s_1, s_2)$ ($\N(g_s) \ll S$) and $g_m := (h_1 - h_1', h_2 - h_2')$ ($\N(g_m) \asymp \N(g_s) H' / S$) forces $(h_2 - h_2')/g_m \sim s_1/g_s$ and $(h_1 - h_1')/g_m \sim s_2/g_s$ up to units $\OO^\times$ by coprimality in $\Z[i]$, so choosing $h_1, h_2, g_s, g_m, s_1/g_s, s_2/g_s$ yields $\ll X^{o(1)} (H')^2 \sum_{\N(g_s) \ll S} (\N(g_s) H'/S) (S/\N(g_s))^2 \ll X^{o(1)} (H')^3 S$. Since $N^2 R^2 S < X^{1-7\ep}$ implies $H' \le X^{o(1)} Q R^2 S^2 / M < X^{o(1)} N R^2 S^2 / M < S$, we have $(H')^3 S < (H' S)^2$, whence $\|b_{Z, Y}\|_2^2 \ll X^{o(1)} (H' S)^2 F$.
+
+Finally, apply Proposition~\ref{prop:DI12-Zi} with dictionary $(C_{\mathrm{Prop}}, D_{\mathrm{Prop}}, N_{\mathrm{Prop}}, R_{\mathrm{Prop}}, S_{\mathrm{Prop}}) = (C, B, Y, Z, 1)$ (so \emph{$S_{\mathrm{Prop}} = 1$ and $q_0 = 1$}). Both range hypotheses of Proposition~\ref{prop:DI12-Zi} hold:
+\begin{itemize}
+  \item $Q_{\mathrm{W}} = Z \cdot 1 = S^2 \ge \sqrt{S} = \sqrt{C/B}$, and $N^2 R^2 S < X^{1-7\ep}$ implies $Y/Z = N^2 R^2 S / X < X^{-7\ep}$, so $Z > \N(a) Y \ge \sqrt{\N(a) Y}$;
+  \item $C B Z \cdot 1 / (\N(a) Y) = (N R S)(N R)(S^2) / (\N(a) N R^2 S^3 / M) = N M / \N(a) \asymp X / \N(a) \gg X^{1-\ep} \gg 64\pi^4$.
+\end{itemize}
+Since $Z > Y$, $B Z > C$, and $C B Z < X Y$, Proposition~\ref{prop:DI12-Zi} gives
+\[
+  \mathcal{W}_{k \neq 0}^2 \;\ll\; X^{O(\ep)} \bigl(X Y + C B Z (C/Z)^{2\vartheta_{\mathrm{RP}}}\bigr) Z (H' S)^2 F,
+\]
+which is $\ll (N^2 R^2 S^3 X^{-6\ep})^2$ precisely under the second and third inequalities of~\eqref{eq:FactorCond-Zi}.
+\end{proof}
+
+\begin{proposition}[Triply well-factorable Type~II estimate over {$\Z[i]$}]\label{prop:TypeII-Zi}
+Let $N M \asymp X$ with $X^\ep \le N \le X^{1/3+\ep}$, let $0 < \N(a) < X^\ep$, and let $\lambda_{\mathfrak{q}}$ be triply well-factorable of level $Q \le X^{\bm{\vartheta}}$ with $\bm{\vartheta} = \frac{5 - 4\vartheta_{\mathrm{RP}}}{8 - 6\vartheta_{\mathrm{RP}}} - 50\ep$. Let $|\alpha_n|, |\beta_m| \le \tau_\OO(\cdot)^{B_0}$ with $\alpha_n$ supported on $P^-(n) \ge z_0$ and satisfying the Siegel--Walfisz condition~\eqref{eq:SW-Zi}. Then for every $A > 0$ and $t \in [X, 2X]$,
+\[
+  \sup_{0 < \N(a) < X^\ep} \sum_{\substack{\N(\mathfrak{q}) \le Q \\ (\mathfrak{q}, (a)) = \OO}} \lambda_{\mathfrak{q}}
+  \sum_{\N(n) \sim N} \alpha_n \sum_{\substack{\N(m) \sim M \\ X \le \N(n m) \le t}} \beta_m
+  \left(\1_{n m \equiv a \pmod{\mathfrak{q}}} - \frac{\1_{(n m, \mathfrak{q}) = \OO}}{\varphi_{\Z[i]}(\mathfrak{q})}\right)
+  \ll_{A, B_0} \frac{X}{(\log X)^A}.
+\]
+\end{proposition}
+
+\begin{proof}
+We may assume $Q \in [X^{1/2-\ep}, X^{\bm{\vartheta}}]$ (smaller $Q$ follow from Bombieri--Vinogradov over $\Z[i]$~\cite{Hin88}), truncate $\max(|\alpha_n|, |\beta_m|) \le (\log X)^{C_0}$ by the divisor bound, and separate $X \le \N(n m) \le t$ into $O(\log X)$ dyadic norm boxes via 1D Fourier separation. Set $v := 1 - \bm{\vartheta} - 9\ep \in [0.35, 0.50]$ and factor $Q = Q_1 Q_2 Q_3$ with
+\[
+  Q_1 := \frac{N}{X^\ep}, \qquad Q_2 := X^{\bm{\vartheta} - v + \ep} = X^{2\bm{\vartheta} - 1 + 10\ep}, \qquad Q_3 := \frac{X^v}{N}.
+\]
+Writing $\lambda = \gamma^{(1)} * \gamma^{(2)} * \gamma^{(3)}$ ($\N(\mathfrak{q}_i) \le Q_i$), splitting into dyadic ranges $Q_i' \le Q_i$, factoring $q_2 = q_2' q_2''$ and $q_3 = q_3' q_3''$ into $z_0$-rough ($q_i'$) and $z_0$-smooth ($q_i''$) parts, and discarding $\max(Q_2'', Q_3'') > y_0$ by Lemma~\ref{lem:RoughModuli-Zi}, we set $d := q_2'' q_3''$ ($\N(d) \le y_0^2$) and $r := q_2' q_3'$ ($\N(r) \sim R \le Q_2 Q_3 / D$). Applying Proposition~\ref{prop:GeneralDispersion-Zi} and Lemma~\ref{lem:Simplification-Zi} (whose hypotheses $N > Q_1 D (\log X)^C$ and $Q_1 D R \le Q \le X^{5/8}$ hold) and expanding $r = q_2' q_3'$ reduces the estimate to Lemma~\ref{lem:Factorable-Zi} with $(Q, R, S) = (Q_1', Q_3', Q_2')$. Checking the three conditions of~\eqref{eq:FactorCond-Zi} using $Q_i' \le Q_i$ and $Q_1 Q_2 Q_3 = Q = X^{\bm{\vartheta}}$ gives:
+\begin{align*}
+  N^2 Q_3'{}^2 Q_2' &\;\le\; Q X^{v + \ep} = X^{\bm{\vartheta} + v + \ep} = X^{1 - 8\ep} < X^{1 - 7\ep}, \\
+  N Q_3'{}^2 Q_2'{}^5 Q_1' &\;\le\; Q^5 X^{-3v + 3\ep} = X^{8\bm{\vartheta} - 3 + 30\ep} < X^{2 - 14\ep}, \\
+  \left(\frac{N Q_3'}{Q_2'}\right)^{2\vartheta_{\mathrm{RP}}} N Q_3'{}^2 Q_2'{}^5 Q_1'
+  &\;\le\; Q^{5 - 2\vartheta_{\mathrm{RP}}} X^{v(4\vartheta_{\mathrm{RP}} - 3) + 3\ep}
+  = X^{\bm{\vartheta}(8 - 6\vartheta_{\mathrm{RP}}) + 4\vartheta_{\mathrm{RP}} - 3 + O(\ep)} < X^{2 - 14\ep},
+\end{align*}
+since $\bm{\vartheta}(8 - 6\vartheta_{\mathrm{RP}}) < 5 - 4\vartheta_{\mathrm{RP}} - 44\ep$ (formally certified in Lean~4 as \texttt{factorization\_criterion}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:level} and Corollary~\ref{cor:linear-sieve}]
+By partial summation (prime powers give $O(X^{1/2+\ep})$) and Lemma~\ref{lem:HB-Zi} for $k = 3$ (keeping $P^-(n_i), P^-(m_i) \ge z_0$), we split $\Lambda_{\Z[i]}(\alpha)$ into $O((\log X)^6)$ dyadic multilinear sums with $\prod_{i=1}^3 M_i N_i \asymp X$ and $M_i \le X^{1/3}$. Whenever any variable lies in $[X^\ep, X^{1/3+\ep}]$, grouping it as $n$ and the rest as $m$ yields the bound by Proposition~\ref{prop:TypeII-Zi}. Otherwise $M_1, M_2, M_3 \le X^\ep$ and at most two $N_i$ exceed $X^{1/3+\ep}$: if only one exceeds $X^{1/3+\ep}$, it has size $\gg X^{1-5\ep} > Q X^\ep$ and the Fundamental Lemma~\eqref{eq:FL-Zi} finishes; if two exceed $X^{1/3+\ep}$, then $Q \le X^{5/8} \le (X/M)^{2/3-3\ep}$ and Proposition~\ref{prop:divisor-Zi} applies. This proves Theorem~\ref{thm:level}.
+
+For Corollary~\ref{cor:linear-sieve}, the factorization of $\mathcal{D}_{\Z[i]}^{\mathrm{well}}(D)$ into $d = a b c$ satisfying~\eqref{eq:FactorCond-Zi} depends solely on the norm exponents $t_i = \log_X \N(\mathfrak{p}_i)$, so the purely combinatorial factorization of~\cite[Propositions~5.1 and~5.6]{Lic23} transfers verbatim to ideals of $\OO = \Z[i]$, giving $\bm{\vartheta} \le \bm{\vartheta}_0(t_1) - \ep$ and, for $t_1 \le \mu_0 = \frac{25}{107}$, $\bm{\vartheta} \le \bm{\vartheta}_0(t_1, t_2, t_3) - \ep$, where
+\begin{equation}\label{eq:vartheta0-3}
+\begin{aligned}
+  \bm{\vartheta}_0(t_1, t_2, t_3) := \max\Bigl\{&\bm{\vartheta}_0(t_1),\; \bm{\vartheta}_0(t_2),\; \bm{\vartheta}_0(t_1+t_2),\; \bm{\vartheta}_0(t_1+t_2+t_3),\; w(t_1, t_2, t_3),\\
+  &w(t_1, t_3, t_2),\; \psi(\bm{\vartheta}_0(t_1+t_3), t_1+2t_2+t_3),\; \psi(\bm{\vartheta}_0(t_2+t_3), 2t_1+t_2+t_3)\Bigr\},
+\end{aligned}
+\end{equation}
+with $\psi(x, y) := x\cdot\1_{x \ge y}$ and $w(t_1, t_2, t_3) := \psi\bigl(\min\{\frac{66 - 34 t_3}{107},\; 1 - 2 t_2\},\; \frac{1 + t_1}{2}\bigr)$. Part~(i) follows from $\bm{\vartheta}_0(\frac27) = \frac{32 - 34(2/7)}{39} = \frac47$ (and well-factorable weights admit a splitting $Q = Q_1 Q_2$ matching~\cite[Theorem~10]{BFI86}). Part~(ii) follows from Lean~4's \texttt{simplex\_level\_bounds}: for every $0 \le \alpha \le \frac17$ and $0 \le t_3 \le t_2 \le t_1 \le \alpha$, we have $\frac{1+t_1}{2} \le \frac{66 - 34\alpha}{107} \le \min\bigl(\frac{66 - 34 t_3}{107},\, 1 - 2 t_2\bigr)$, hence $\bm{\vartheta}_0(t_1, t_2, t_3) \ge w(t_1, t_2, t_3) \ge \frac{66 - 34\alpha}{107}$.
+\end{proof}
+
+\section{Proofs of Theorems~\ref{thm:twin-upper} and~\ref{thm:chen}}\label{sec:twins-chen}
+
+Fix an even Gaussian shift $h \in (1+i)\OO \setminus \{0\}$ and let $\mathcal{A} := \{\varpi + h : \varpi \in \OO \text{ prime},\ \N(\varpi) \le X\}$. For any $z \le X^{1/2}$, put $S(\mathcal{A}, z) := \#\{\alpha \in \mathcal{A} : (\alpha, P(z; h)) = \OO\}$ where $P(z; h) = \prod_{\N(\mathfrak{p}) < z,\, \mathfrak{p} \nmid (h)} \mathfrak{p}$, and for any ideal $\mathfrak{d} \subseteq \OO$ coprime to $(h)$, put $\mathcal{A}_{\mathfrak{d}} := \{\alpha \in \mathcal{A} : \mathfrak{d} \mid (\alpha)\}$.
+
+\subsection{Proof of Theorem~\ref{thm:twin-upper} (Gaussian twin prime upper bounds)}
+Since $\pi_{2, \Z[i]}(X; h) \le S(\mathcal{A}, z) + O(z)$ for any $z \le X^{1/2}$:
+\begin{enumerate}
+  \item[\textup{(i)}] Taking $z = X^{2/7}$ ($s = 2$) with Iwaniec's well-factorable upper-bound linear sieve of level $D = X^{4/7 - \ep}$ (Corollary~\ref{cor:linear-sieve}(i)) and~\eqref{eq:AVz-Zi} yields
+  \begin{align*}
+    \pi_{2, \Z[i]}(X; h) &\le \bigl(F(2) + o(1)\bigr)\,|\mathcal{A}|\,V(X^{2/7}; h) \\
+    &= \left(e^\gamma \cdot \frac{e^{-\gamma}}{2/7} + o(1)\right)\Pi_{\Z[i]}(X; h) = \left(\frac72 + o(1)\right)\Pi_{\Z[i]}(X; h).
+  \end{align*}
+  \item[\textup{(ii)}] By Buchstab's identity for $z_0 = 0.060 < 0.200$,
+  \[
+    S(\mathcal{A}, X^{0.200}) = S(\mathcal{A}, X^{z_0}) - \sum_{\substack{X^{z_0} \le \N(\mathfrak{p}) < X^{0.200} \\ \mathfrak{p} \nmid (h)}} S(\mathcal{A}_{\mathfrak{p}}, \N(\mathfrak{p})).
+  \]
+  By Corollary~\ref{cor:linear-sieve}(ii), $S(\mathcal{A}, X^{z_0})$ admits level $\bm{\vartheta}_{\mathrm{top}} = \frac{66 - 34 z_0}{107} \approx 0.59776$, giving upper bound $\frac{e^{-\gamma}}{z_0} F(\bm{\vartheta}_{\mathrm{top}}/z_0) \Pi_{\Z[i]}(X; h) \le 9.35766\,\Pi_{\Z[i]}(X; h)$. In each summand $S(\mathcal{A}_{\mathfrak{p}}, X^t)$ ($\N(\mathfrak{p}) = X^t \in [X^{z_0}, X^{0.200}]$), every prime factor of the modulus $\mathfrak{p}\mathfrak{d}$ has norm $\le X^t$ with largest prime $\mathfrak{p}$ ($t_1 = t \le \mu_0$), so Corollary~\ref{cor:linear-sieve} gives level $\theta(t) := \max\bigl(\frac{1+t}{2},\, \min(\frac{66-34t}{107}, 1-2t)\bigr)$, yielding the lower bound
+  \begin{align*}
+    \sum_{X^{z_0} \le \N(\mathfrak{p}) < X^{0.200}} S(\mathcal{A}_{\mathfrak{p}}, \N(\mathfrak{p}))
+    &\ge \bigl(1 - o(1)\bigr) \left(\frac{1}{e^\gamma} \int_{0.060}^{0.200} f\!\left(\frac{\theta(t) - t}{t}\right) \frac{dt}{t^2}\right) \Pi_{\Z[i]}(X; h) \\
+    &\ge 5.93753\,\Pi_{\Z[i]}(X; h).
+  \end{align*}
+  Subtracting gives
+  \[
+    \pi_{2, \Z[i]}(X; h) \le (9.35766 - 5.93753 + o(1))\,\Pi_{\Z[i]}(X; h) \le (3.4202 + o(1))\,\Pi_{\Z[i]}(X; h).
+  \]
+  \item[\textup{(iii)}] For the Wu--Lichtman iterated linear sieve~\cite{Wu04,Lic23}, we record the explicit transfer principle to $\mathcal{A} = \{\varpi + h : \N(\varpi) \le X\}$ over $\Z[i]$:
+  \begin{itemize}
+    \item \emph{Sieve axioms and normalization:} By~\eqref{eq:AVz-Zi}, the sifting product $V(z; h)$ has dimension $\kappa = 1$ and satisfies $|\mathcal{A}| V(X^c; h) = (1 + o(1))\frac{e^{-\gamma}}{c}\Pi_{\Z[i]}(X; h)$, matching $\Q$ with identical constants.
+    \item \emph{Level-of-distribution inputs:} Corollary~\ref{cor:linear-sieve} supplies the exact same piecewise level function $\bm{\vartheta}_0(t)$ (with $\mu_0 = \frac{25}{107}$) and $\bm{\vartheta}_0(t_1, t_2, t_3)$ for all linear sieve upper/lower terms $G_1, \dots, G_8$ and $G(\mu)$, and its part~(i) ($\bm{\vartheta} = \frac47 - \ep$) supplies Wu's refined well-factorable upper-bound saving $H_2^{\mathrm{Wu}}$~\cite[Tables~1--2]{Wu04} on $s \in [2, 3]$.
+    \item \emph{Prime-ideal Buchstab integrals $I_9, \dots, I_{21}$:} By Landau's Prime Ideal Theorem for $\Q(i)$, $\sum_{\N(\mathfrak{p}) \le u} 1 = \operatorname{Li}(u) + O(u \exp(-c\sqrt{\log u}))$ (which automatically includes both split primes $\N(\mathfrak{p}) = p$ and inert primes $\N(\mathfrak{p}) = p^2$), so partial summation over tuples of $3$ to $6$ prime ideals in the Chen--Iwaniec switched terms produces the \emph{identical} Buchstab integrals $I_9, \dots, I_{21}$ of~\cite[(7.1)]{Lic23}.
+  \end{itemize}
+  Consequently,~\cite[Proposition~7.1]{Lic23} holds verbatim for $\mathcal{A}$ over $\Z[i]$:
+  \[
+    \pi_{2, \Z[i]}(X; h) \;\le\; \bigl(1 + o(1)\bigr) \frac{\Pi_{\Z[i]}(X; h)}{5 e^\gamma}
+    \left(\sum_{n=1}^8 G_n - H_2^{\mathrm{Wu}} + G(\mu) \sum_{n=9}^{21} I_n\right).
+  \]
+  At Lichtman's parameters $\rho = 0.275$, $\tau_3 = 0.24589$, $\tau_2 = 0.211$, $\tau_1 = 0.163$, $\rho' = 0.12313$, $\mu = 0.210$, and $\ep_0 = 0.002$, independent Gauss--Legendre numerical integration of all $23$ integrals in \texttt{verify\_\allowbreak gaussian\_\allowbreak twin\_\allowbreak primes.py} yields $\sum_{n=1}^8 G_n = 27.7082$, $H_2^{\mathrm{Wu}} = 0.019241$, $G(\mu) = 5.90160$, and $\sum_{n=9}^{21} I_n = 0.180677$, giving
+  \[
+    \pi_{2, \Z[i]}(X; h) \;\le\; (3.22898 + o(1))\,\Pi_{\Z[i]}(X; h) \;\le\; (3.2290 + o(1))\,\Pi_{\Z[i]}(X; h)
+  \]
+  (agreeing with~\cite[(7.10)]{Lic23}, $3.22899$, to five significant digits). \qed
+\end{enumerate}
+
+\subsection{Proof of Theorem~\ref{thm:chen} (Quantitative Chen's theorem in \texorpdfstring{$\Z[i]$}{Z[i]})}
+Fix $\alpha := 0.109 \in (0, \frac17)$ and $\beta := \frac13$. For every $\alpha_{\mathrm{el}} \in \mathcal{A}$ with $P^-(\alpha_{\mathrm{el}}) \ge X^\alpha$ (ignoring $O(X^{1-\alpha})$ elements divisible by $\mathfrak{p}^2$ with $\N(\mathfrak{p}) \ge X^\alpha$), let $k_{\mathrm{mid}}$ (resp.\ $k_{\mathrm{hi}}$) be the number of prime ideal factors of $(\alpha_{\mathrm{el}})$ of norm in $[X^\alpha, X^{1/3})$ (resp.\ $\ge X^{1/3}$). Since $(X^{1/3})^3 = X$ and $\N(\alpha_{\mathrm{el}}) \le X + O(X^{1/2})$, we have $k_{\mathrm{hi}} \le 2$ (for all sufficiently large $X$). By the combinatorial Chen weight inequality (formally certified in Lean~4 as \texttt{chen\_weight\_inequality}),
+\[
+  1 - \frac{k_{\mathrm{mid}}}{2} \;\le\; \1_{\Omega_{\Z[i]}(\alpha_{\mathrm{el}}) \le 2} + \frac12\,\1_{k_{\mathrm{mid}} = 1,\ k_{\mathrm{hi}} = 2}.
+\]
+Summing over all $\alpha_{\mathrm{el}} \in \mathcal{A}$ with $P^-(\alpha_{\mathrm{el}}) \ge X^\alpha$ gives
+\begin{equation}\label{eq:chen-3term}
+  \pi_{1, 2, \Z[i]}(X; h) \;\ge\; T_1 - T_2 - T_3 - O(X^{1-\alpha}),
+\end{equation}
+where
+\begin{align*}
+  T_1 &:= S(\mathcal{A}, X^\alpha), \qquad
+  T_2 := \frac12 \sum_{\substack{X^\alpha \le \N(\mathfrak{p}) < X^{1/3} \\ \mathfrak{p} \nmid (h)}} S(\mathcal{A}_{\mathfrak{p}}, X^\alpha), \\
+  T_3 &:= \frac12 \#\Bigl\{\varpi \in \OO \text{ prime},\ \N(\varpi) \le X : (\varpi + h) = \mathfrak{p}_1 \mathfrak{p}_2 \mathfrak{p}_3,\ X^\alpha \le \N(\mathfrak{p}_1) < X^{1/3} \le \N(\mathfrak{p}_2) \le \N(\mathfrak{p}_3)\Bigr\}.
+\end{align*}
+We bound each of $T_1, T_2, T_3$ cleanly in units of $\Pi_{\Z[i]}(X; h)$:
+\begin{itemize}
+  \item \emph{Lower bound on $T_1$:} Since $\alpha = 0.109 < \frac17$, Corollary~\ref{cor:linear-sieve}(ii) gives level $\bm{\vartheta}_1 = \frac{66 - 34\alpha}{107} - \ep \approx 0.582187 - \ep$, so by~\eqref{eq:AVz-Zi} and the lower-bound linear sieve,
+  \[
+    T_1 \ge \bigl(1 - o(1)\bigr)\, \frac{e^{-\gamma}}{\alpha}\, f\!\left(\frac{\bm{\vartheta}_1}{\alpha}\right) \Pi_{\Z[i]}(X; h) \ge (5.1473 - o(1))\,\Pi_{\Z[i]}(X; h).
+  \]
+  \item \emph{Upper bound on $T_2$:} For each $\mathfrak{p}$ with $\N(\mathfrak{p}) = X^t$ ($t \in [\alpha, \frac13]$), all other prime factors of the sieve modulus $\mathfrak{p}\mathfrak{d}$ have norm $\le X^\alpha \le X^t$, so $t_1 = t$ is the largest prime exponent. By Corollary~\ref{cor:linear-sieve} and \texttt{simplex\_level\_bounds}, $\mathcal{A}_{\mathfrak{p}}$ admits level $\bm{\vartheta}_2(t) - \ep$, where
+  \[
+    \bm{\vartheta}_2(t) := \begin{cases}
+      \max\!\left(\dfrac{1+t}{2},\; \dfrac{66 - 34\alpha}{107}\right) & \text{if } t \le \dfrac{25}{107}, \\[8pt]
+      \dfrac{32 - 34 t}{39} & \text{if } t > \dfrac{25}{107}.
+    \end{cases}
+  \]
+  Integrating by partial summation over $t \in [\alpha, \frac13]$ yields
+  \[
+    T_2 \le \bigl(1 + o(1)\bigr) \left(\frac{e^{-\gamma}}{2\alpha} \int_{0.109}^{1/3} F\!\left(\frac{\bm{\vartheta}_2(t) - t}{\alpha}\right) \frac{dt}{t}\right) \Pi_{\Z[i]}(X; h) \le (3.2757 + o(1))\,\Pi_{\Z[i]}(X; h).
+  \]
+  \item \emph{Upper bound on $T_3$ (Chen's switching principle):} Switch to sifting the bilinear set
+  \begin{align*}
+    \mathcal{B} := \Bigl\{p_1 p_2 p_3 - h :\ & p_1, p_2 \text{ primary primes},\ p_3 \in \OO \text{ prime}, \\
+    & \N(p_1 p_2 p_3) \le X,\ X^\alpha \le \N(p_1) < X^{1/3} \le \N(p_2) \le \N(p_3)\Bigr\}
+  \end{align*}
+  by primes $\mathfrak{p} \nmid (h)$ of norm $< X^{\bm{\vartheta}_3/2}$. Notice that $\mathcal{B}$ is already a bilinear convolution $n \cdot m$ with $n = p_1$ ($\N(p_1) \in [X^\alpha, X^{1/3}] \subset [X^\ep, X^{1/3+\ep}]$) satisfying the Siegel--Walfisz condition~\eqref{eq:SW-Zi} and $P^-(n) \ge X^\alpha > z_0$! Hence Proposition~\ref{prop:TypeII-Zi} (and Corollary~\ref{cor:linear-sieve}(i) for well-factorable linear sieve upper weights at $s = 2$) applies directly to $\mathcal{B}$ with level $\bm{\vartheta}_3 = \frac47 - \ep$. Since $|\mathcal{B}| \sim \frac{4X}{\log X} \int_\alpha^{1/3} \int_{1/3}^{(1-u)/2} \frac{dv\,du}{u v(1 - u - v)}$ and $\int_{1/3}^{(1-u)/2} \frac{dv}{v(1-u-v)} = \frac{1}{1-u}\log\bigl(\frac{1 - u - 1/3}{1/3}\bigr)$, the $s = 2$ linear sieve bound ($F(2) = e^\gamma$) together with the prefactor $\frac12$ gives
+  \[
+    T_3 \le \bigl(1 + o(1)\bigr) \left(\frac{1}{\bm{\vartheta}_3} \int_{0.109}^{1/3} \frac{\log(2 - 3u)}{u(1 - u)}\,du\right) \Pi_{\Z[i]}(X; h) \le (0.7713 + o(1))\,\Pi_{\Z[i]}(X; h)
+  \]
+  (note that using only Bombieri--Vinogradov $\bm{\vartheta}_3 = \frac12$ gives $T_3 \le 0.8814\,\Pi_{\Z[i]}(X; h)$, yielding $0.9904$ at $\alpha = 0.109$, or $0.9926$ upon re-optimizing $\alpha = 0.112$).
+\end{itemize}
+Substituting into~\eqref{eq:chen-3term} yields $\pi_{1, 2, \Z[i]}(X; h) \ge (5.1473 - 3.2757 - 0.7713 - o(1))\,\Pi_{\Z[i]}(X; h) = (1.1003 - o(1))\,\Pi_{\Z[i]}(X; h)$ (exact numerical value $1.100624$ in \texttt{verify\_\allowbreak gaussian\_\allowbreak twin\_\allowbreak primes.py}, establishing~\eqref{eq:chen-main}). \qed
+
+\section{Computational and Formal Verification}\label{sec:verification}
+
+Two independent verification artifacts accompany this manuscript:
+\begin{enumerate}
+  \item \texttt{scripts/verify\_\allowbreak gaussian\_\allowbreak twin\_\allowbreak primes.py}: verifies symbolically in SymPy the exact identity $K_{\mathrm{reg,W}}^2 / \mathcal{J}_{\mathrm{reg,L}}^2 = 1$ and $K_{\mathrm{exc,W}}^2 / \mathcal{J}_{\mathrm{exc,L}}^2 = 1$ (Proposition~\ref{prop:DI12-Zi}); verifies Watt's range hypotheses~\cite[(1.4.6)--(1.4.7)]{Wat13} in Lemma~\ref{lem:Factorable-Zi}; derives all three distribution levels ($\frac{66}{107}$, $\frac{37}{60}$, $\frac58$), balance points ($\frac{25}{107}$, $\frac{7}{30}$, $\frac14$), and the $s = 2$ fixed point $\frac47$; computes $F(s), f(s), \omega(u)$ by high-precision ODE integration ($< 10^{-8}$ error at $s = 4$) to verify the one-step Buchstab upper bound ($3.42013$), all $23$ integrals of the Wu--Lichtman iterated sieve ($3.22898 \le 3.2290$), and the Chen lower bounds ($0.34476$ under BV at $\alpha = \frac{1}{10}$, $0.99045$ at $\alpha = 0.109$ / $0.99263$ at $\alpha = 0.112$ under BV on $T_3$, and $1.10062$ with $\bm{\vartheta}_3 = \frac47$); verifies Gaussian B\'ezout reciprocity to $3 \times 10^{-15}$; and checks the singular series~\eqref{eq:HL-Zi} empirically against all Gaussian twin primes of norm $\le 500{,}000$ for $h = 1+i$ and $h = 2$.
+  \item \texttt{lean/GaussianTwinPrimes.lean}: compiles under Lean~4 with Mathlib with zero \texttt{sorry}, zero warnings, and standard axioms only (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), certifying five theorems:
+  \begin{itemize}
+    \item \texttt{watt\_lichtman\_spectral\_equivalence} (Proposition~\ref{prop:DI12-Zi} kernel identity);
+    \item \texttt{factorization\_criterion} (logarithmic dispersion factorization criterion);
+    \item \texttt{level\_of\_distribution\_thresholds} (exact rational thresholds $\frac{66}{107}, \frac{25}{107}, \frac47, \frac{37}{60}, \frac58$);
+    \item \texttt{simplex\_level\_bounds} (exact 3-simplex lower bound $\frac{66 - 34\alpha}{107}$ for $0 \le \alpha \le \frac17$);
+    \item \texttt{chen\_weight\_inequality} (exact combinatorial Chen weight inequality for $\beta = \frac13$).
+  \end{itemize}
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Arz26f}
+L.~Arzeno,
+\emph{One-level density with extended support and non-vanishing beyond $50\%$ for ray class $L$-functions over $\Q(i)$},
+Zenodo preprint (2026), \url{https://doi.org/10.5281/zenodo.25555106}.
+
+\bibitem{BR24}
+S.~Banerjee and H.~Rahaman,
+\emph{Representation of even Gaussian integer \`a la Chen},
+preprint (2024), arXiv:2406.16311.
+
+\bibitem{BB11}
+V.~Blomer and F.~Brumley,
+\emph{On the Ramanujan conjecture over number fields},
+Ann. of Math. (2) \textbf{174} (2011), no.~1, 581--605.
+
+\bibitem{BFI86}
+E.~Bombieri, J.~B.~Friedlander, and H.~Iwaniec,
+\emph{Primes in arithmetic progressions to large moduli},
+Acta Math. \textbf{156} (1986), 203--251.
+
+\bibitem{BFI19}
+E.~Bombieri, J.~B.~Friedlander, and H.~Iwaniec,
+\emph{Corrigendum to ``Primes in arithmetic progressions to large moduli''},
+Acta Math. \textbf{223} (2019), 203--204.
+
+\bibitem{CHLP15}
+A.~Castillo, C.~Hall, R.~J.~Lemke Oliver, P.~Pollack, and L.~Thompson,
+\emph{Bounded gaps between primes in number fields and function fields},
+Proc. Amer. Math. Soc. \textbf{143} (2015), no.~7, 2841--2856.
+
+\bibitem{Che73}
+J.~R.~Chen,
+\emph{On the representation of a larger even integer as the sum of a prime and the product of at most two primes},
+Sci. Sinica \textbf{16} (1973), 157--176.
+
+\bibitem{DI82}
+J.-M.~Deshouillers and H.~Iwaniec,
+\emph{Kloosterman sums and Fourier coefficients of cusp forms},
+Invent. Math. \textbf{70} (1982), 219--288.
+
+\bibitem{FI10}
+J.~Friedlander and H.~Iwaniec,
+\emph{Opera de Cribro},
+AMS Colloquium Publications, vol.~57, American Mathematical Society, Providence, RI, 2010.
+
+\bibitem{Hin88}
+J.~G.~Hinz,
+\emph{A generalization of Bombieri's prime number theorem to algebraic number fields},
+Acta Arith. \textbf{51} (1988), no.~2, 173--193.
+
+\bibitem{Hux68}
+M.~N.~Huxley,
+\emph{The large sieve inequality for algebraic number fields},
+Mathematika \textbf{15} (1968), 178--187.
+
+\bibitem{Hux71}
+M.~N.~Huxley,
+\emph{The large sieve inequality for algebraic number fields. III. Zero-density results},
+J. London Math. Soc. (2) \textbf{3} (1971), 233--240.
+
+\bibitem{Lic23}
+J.~D.~Lichtman,
+\emph{Primes in arithmetic progressions to large moduli, and Goldbach beyond the square-root barrier},
+preprint (2023), arXiv:2309.08522.
+
+\bibitem{May25}
+J.~Maynard,
+\emph{Primes in arithmetic progressions to large moduli II: Well-factorable estimates},
+Mem. Amer. Math. Soc. \textbf{308} (2025), no.~1557 (arXiv:2006.06572).
+
+\bibitem{Pas25}
+A.~Pascadi,
+\emph{On the exponents of distribution of primes and smooth numbers},
+preprint (2025), arXiv:2505.00653.
+
+\bibitem{Ros99}
+M.~Rosen,
+\emph{A generalization of Mertens' theorem},
+J. Ramanujan Math. Soc. \textbf{14} (1999), no.~1, 1--19.
+
+\bibitem{Vat17}
+A.~Vatwani,
+\emph{Bounded gaps between Gaussian primes},
+J. Number Theory \textbf{171} (2017), 449--473.
+
+\bibitem{Wat13}
+N.~Watt,
+\emph{Weighted spectral large sieve inequalities for Hecke congruence subgroups of $\SL(2, \Z[i])$},
+Funct. Approx. Comment. Math. \textbf{48} (2013), no.~2, 213--376.
+
+\bibitem{Wat14}
+N.~Watt,
+\emph{Spectral large sieve inequalities for Hecke congruence subgroups of $\SL(2, \Z[i])$},
+J. Number Theory \textbf{140} (2014), 349--424.
+
+\bibitem{Wu04}
+J.~Wu,
+\emph{Chen's double sieve, Goldbach's conjecture and the twin prime problem},
+Acta Arith. \textbf{114} (2004), no.~3, 215--273.
+
+\end{thebibliography}
+
+\end{document}
