@@ -1,9 +1,9 @@
 # Level of Distribution 66/107 for Gaussian Primes, Twin Prime Upper Bounds Below 3.23, and Quantitative Chen's Theorem in $\mathbb{Z}[i]$
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25557269.svg)](https://doi.org/10.5281/zenodo.25557269)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25559616.svg)](https://doi.org/10.5281/zenodo.25559616)
 
 **Author:** Leonardo Arzeno ([ORCID: 0009-0006-0536-4673](https://orcid.org/0009-0006-0536-4673))  
-**Zenodo Preprint (v1.0.0):** [https://doi.org/10.5281/zenodo.25557269](https://doi.org/10.5281/zenodo.25557269) (Concept DOI: [10.5281/zenodo.25557268](https://doi.org/10.5281/zenodo.25557268))
+**Zenodo Preprint (v1.1.0):** [https://doi.org/10.5281/zenodo.25559616](https://doi.org/10.5281/zenodo.25559616) (Concept DOI: [10.5281/zenodo.25557268](https://doi.org/10.5281/zenodo.25557268))
 
 ## Main Results
 
@@ -18,8 +18,10 @@
 
 - **Theorem 1.4 (Quantitative Chen's theorem for Gaussian twin almost-primes $\varpi + h = P_2$):**
   For every even $h \in (1+i)\mathbb{Z}[i] \setminus \{0\}$ (including $h = 1+i$ and $h = 2$),
-  $$\pi_{1,2,\mathbb{Z}[i]}(X; h) \ge (1.1006 - o(1))\,\Pi_{\mathbb{Z}[i]}(X; h)$$
+  $$\pi_{1,2,\mathbb{Z}[i]}(X; h) \ge (1.0510 - o(1))\,\Pi_{\mathbb{Z}[i]}(X; h)$$
   via a self-contained three-term Chen weighted sieve ($\alpha = 0.109$, $\beta = \frac13$), more than tripling the classical Bombieri–Vinogradov benchmark ($0.3448$ at $\alpha = \frac{1}{10}$).
+
+> **Revision note (`v1.1.0`):** Restored the third branch $1 - \frac{3}{2}t$ for $t > \frac{2}{7}$ in Corollary 1.2 ($\bm{\vartheta}_0(t) = \min(\frac{1+t}{2}, \frac{32-34t}{39}, 1 - \frac{3}{2}t)$) and corrected the typographical argument order $w(t_1, t_3, t_2) \to w(t_2, t_1, t_3)$ in (4.11). This updates the Chen lower bound in Theorem 1.4 from `1.1006` to `1.0510` ($T_2$: `3.2756 -> 3.3252`), while all Gaussian twin prime upper bounds in Theorem 1.3 (`3.5`, `3.4202`, `3.2290`) remain completely unchanged (since they evaluate $\bm{\vartheta}_0$ only for $t \le 0.275 < \frac{2}{7}$).
 
 ### Spectral-Gap Sensitivity Table
 

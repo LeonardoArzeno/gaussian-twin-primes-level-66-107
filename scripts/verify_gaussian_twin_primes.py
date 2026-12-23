@@ -199,24 +199,37 @@ def verify_simplex_and_sieve_constants():
     def theta2_rig(t, a):
         if t <= mu0:
             return max((1.0 + t) / 2.0, (66.0 - 34.0 * a) / 107.0)
-        return (32.0 - 34.0 * t) / 39.0
+        if t <= 2.0 / 7.0:
+            return (32.0 - 34.0 * t) / 39.0
+        return 1.0 - 1.5 * t
+
+    def gl_int_1d(fn, lo, hi, n=128):
+        x, w = np.polynomial.legendre.leggauss(n)
+        t = 0.5 * (hi - lo) * x + 0.5 * (hi + lo)
+        return 0.5 * (hi - lo) * sum(wi * fn(ti) for ti, wi in zip(t, w))
 
     def chen_3term(a, th3):
         beta = 1.0 / 3.0
         th1 = (66.0 - 34.0 * a) / 107.0
         t1 = (1.0 / (eg * a)) * f_val(th1 / a)
-        ts = np.linspace(a, beta, 4001)
-        t2 = 0.5 * (1.0 / (eg * a)) * np.trapezoid([F_val((theta2_rig(t, a) - t) / a) / t for t in ts], ts)
-        t3 = (1.0 / th3) * np.trapezoid([math.log((1.0 - u - beta) / beta) / (u * (1.0 - u)) for u in ts], ts)
+        pts = [a, mu0, 2.0 / 7.0, beta]
+        t2 = 0.0
+        for lo, hi in zip(pts[:-1], pts[1:]):
+            if lo < hi:
+                t2 += 0.5 * (1.0 / (eg * a)) * gl_int_1d(lambda t: F_val((theta2_rig(t, a) - t) / a) / t, lo, hi, 128)
+        t3 = (1.0 / th3) * gl_int_1d(lambda u: math.log((1.0 - u - beta) / beta) / (u * (1.0 - u)), a, beta, 128)
         return t1 - t2 - t3, (th1, t1, t2, t3)
 
-    ts0 = np.linspace(0.10, 1.0 / 3.0, 4001)
-    c_classic = (1.0 / (eg * 0.10)) * f_val(5.0) - 0.5 * (1.0 / (eg * 0.10)) * np.trapezoid([F_val((0.5 - t) / 0.10) / t for t in ts0], ts0) - 2.0 * np.trapezoid([math.log((1.0 - u - 1/3) / (1/3)) / (u * (1 - u)) for u in ts0], ts0)
+    c_classic = (
+        (1.0 / (eg * 0.10)) * f_val(5.0)
+        - 0.5 * (1.0 / (eg * 0.10)) * gl_int_1d(lambda t: F_val((0.5 - t) / 0.10) / t, 0.10, 1.0 / 3.0, 128)
+        - 2.0 * gl_int_1d(lambda u: math.log((1.0 - u - 1.0 / 3.0) / (1.0 / 3.0)) / (u * (1.0 - u)), 0.10, 1.0 / 3.0, 128)
+    )
     c_half_109, p_half_109 = chen_3term(0.109, 0.5)
     c_half_112, p_half_112 = chen_3term(0.112, 0.5)
     c_47, p_47 = chen_3term(0.109, 4.0 / 7.0)
     assert abs(c_classic - 0.344758) < 1e-4
-    assert c_half_109 > 0.9904 and c_half_112 > 0.9925 and c_47 > 1.1005
+    assert c_half_109 > 0.9408 and c_half_112 > 0.9430 and c_47 > 1.0510
     print(f"  Chen lower bound (classic BV 1/2):     >= {c_classic:.6f} * Pi_{{Z[i]}}(X; h)  (alpha=1/10; benchmark: 0.3448)")
     print(f"  Chen lower bound (Cor 1.2 + BV T3):    >= {c_half_109:.6f} * Pi_{{Z[i]}}(X; h)  (alpha=0.109; t3={p_half_109[3]:.5f})")
     print(f"  Chen lower bound (Cor 1.2 + BV T3):    >= {c_half_112:.6f} * Pi_{{Z[i]}}(X; h)  (alpha=0.112 re-optimized)")
@@ -289,7 +302,7 @@ def verify_simplex_and_sieve_constants():
 
     def th0_vec(t):
         t = np.asarray(t, float)
-        return np.where(t <= mu0, 0.5 * (1.0 + t), (32.0 - 34.0 * t) / 39.0)
+        return np.minimum(np.minimum(0.5 * (1.0 + t), (32.0 - 34.0 * t) / 39.0), 1.0 - 1.5 * t)
 
     def psi_vec(x, y):
         return np.where(x >= y, x, 0.0)
@@ -301,7 +314,7 @@ def verify_simplex_and_sieve_constants():
         t, u, v = np.broadcast_arrays(np.asarray(t, float), np.asarray(u, float), np.asarray(v, float))
         return np.maximum.reduce([
             th0_vec(t), th0_vec(u), th0_vec(t + u), th0_vec(t + u + v),
-            w_vec(t, u, v), w_vec(t, v, u),
+            w_vec(t, u, v), w_vec(u, t, v),
             psi_vec(th0_vec(t + v), t + 2 * u + v),
             psi_vec(th0_vec(u + v), 2 * t + u + v),
         ])

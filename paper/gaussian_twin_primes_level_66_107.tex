@@ -50,7 +50,7 @@
 \begin{abstract}
 We establish the first unconditional level of distribution beyond $1/2$ for primes in arithmetic progressions over a number field other than $\Q$. Specifically, for Gaussian primes $\varpi \in \Z[i]$ of norm $\N(\varpi) \le X$ and any residue $a \in \Z[i] \setminus \{0\}$ with $\N(a) < X^\ep$, we prove equidistribution to moduli of norm up to $X^{66/107 - \ep}$ ($\approx X^{0.6168}$) with triply well-factorable weights, and up to $X^{4/7 - \ep}$ with well-factorable weights. The proof transfers the Bombieri--Friedlander--Iwaniec, Maynard, and Lichtman dispersion framework to $\Z[i]$ using Watt's weighted spectral large sieve on $\SL_2(\Z[i])$ (at trivial character $q_0 = 1$) combined with Blomer--Brumley's Ramanujan--Petersson bound $\theta = \frac{7}{64}$ ($\vartheta = \frac{7}{32}$ on $\mathbb{H}^3$).
 
-As applications, for every even Gaussian shift $h \in (1+i)\Z[i] \setminus \{0\}$ (in particular the closest twin shifts $h = 1+i$ and $h = 2$), we prove the first upper bounds below the Bombieri--Davenport factor $4$ for Gaussian twin primes $\pi_{2,\Z[i]}(X; h)$—reaching $3.5$, $3.4202$ (via a self-contained one-step Buchstab iteration), and $3.2290$ (via Lichtman's iterated linear sieve) times the Hardy--Littlewood density $\Pi_{\Z[i]}(X; h)$—and we establish a quantitative Chen's theorem for Gaussian twin almost-primes $\varpi + h = P_2$ with explicit lower bound $\pi_{1,2,\Z[i]}(X; h) \ge (1.1006 - o(1))\,\Pi_{\Z[i]}(X; h)$. All spectral-kernel identities, factorization criteria, simplex bounds, and combinatorial Chen inequalities are verified in Python/SymPy and formally certified in Lean~4 with zero \texttt{sorry}.
+As applications, for every even Gaussian shift $h \in (1+i)\Z[i] \setminus \{0\}$ (in particular the closest twin shifts $h = 1+i$ and $h = 2$), we prove the first upper bounds below the Bombieri--Davenport factor $4$ for Gaussian twin primes $\pi_{2,\Z[i]}(X; h)$—reaching $3.5$, $3.4202$ (via a self-contained one-step Buchstab iteration), and $3.2290$ (via Lichtman's iterated linear sieve) times the Hardy--Littlewood density $\Pi_{\Z[i]}(X; h)$—and we establish a quantitative Chen's theorem for Gaussian twin almost-primes $\varpi + h = P_2$ with explicit lower bound $\pi_{1,2,\Z[i]}(X; h) \ge (1.0510 - o(1))\,\Pi_{\Z[i]}(X; h)$. All spectral-kernel identities, factorization criteria, simplex bounds, and combinatorial Chen inequalities are verified in Python/SymPy and formally certified in Lean~4 with zero \texttt{sorry}.
 \end{abstract}
 
 \maketitle
@@ -93,9 +93,11 @@ For linear sieve weights $\widetilde{\lambda}_{\mathfrak{q}}^{\pm}$ supported on
 \]
 Theorem~\ref{thm:level}'s dispersion estimate yields the full piecewise level of distribution of Lichtman~\cite[Propositions~5.1 and~5.6]{Lic23} over $\Z[i]$. Set $\mu_0 := \frac{1 - \vartheta_{\mathrm{RP}}}{4 - 3\vartheta_{\mathrm{RP}}} = \frac{25}{107}$ and define
 \begin{equation}\label{eq:vartheta0}
-  \bm{\vartheta}_0(t) := \begin{cases}
+  \bm{\vartheta}_0(t) := \min\!\left(\frac{1 + t}{2},\; \frac{32 - 34 t}{39},\; 1 - \frac{3}{2} t\right)
+  = \begin{cases}
     \dfrac{1 + t}{2} & \text{if } t \le \dfrac{25}{107}, \\[8pt]
-    \dfrac{32 - 34 t}{39} & \text{if } t > \dfrac{25}{107},
+    \dfrac{32 - 34 t}{39} & \text{if } \dfrac{25}{107} < t \le \dfrac{2}{7}, \\[8pt]
+    1 - \dfrac{3}{2} t & \text{if } t > \dfrac{2}{7},
   \end{cases}
 \end{equation}
 together with $\bm{\vartheta}_0(t_1, t_2, t_3)$ as in~\eqref{eq:vartheta0-3} below.
@@ -134,11 +136,11 @@ Let $h \in (1+i)\Z[i] \setminus \{0\}$ be any fixed even Gaussian integer (in pa
 \begin{theorem}[Quantitative Chen's theorem for Gaussian twin almost-primes]\label{thm:chen}
 Let $h \in (1+i)\Z[i] \setminus \{0\}$ be any fixed even Gaussian integer (in particular $h = 1+i$ or $h = 2$). Then unconditionally as $X \to \infty$,
 \begin{equation}\label{eq:chen-main}
-  \pi_{1, 2, \Z[i]}(X; h) \;\ge\; (1.1006 - o(1))\,\Pi_{\Z[i]}(X; h).
+  \pi_{1, 2, \Z[i]}(X; h) \;\ge\; (1.0510 - o(1))\,\Pi_{\Z[i]}(X; h).
 \end{equation}
 \end{theorem}
 
-Notice that Bombieri--Vinogradov ($\bm{\vartheta} = \frac12$) in the same three-term Chen weighted sieve (optimized at $\alpha = \frac{1}{10}$) yields $0.3448\,\Pi_{\Z[i]}(X; h)$ (matching Halberstam's rational benchmark $0.3445$), while Corollary~\ref{cor:linear-sieve} more than triples this constant to $1.1006$ (and already yields $0.9904$ at $\alpha = 0.109$—or $0.9926$ upon re-optimizing $\alpha = 0.112$—even if one uses only Bombieri--Vinogradov on the Chen-switched sum).
+Notice that Bombieri--Vinogradov ($\bm{\vartheta} = \frac12$) in the same three-term Chen weighted sieve (optimized at $\alpha = \frac{1}{10}$) yields $0.3448\,\Pi_{\Z[i]}(X; h)$ (matching Halberstam's rational benchmark $0.3445$), while Corollary~\ref{cor:linear-sieve} more than triples this constant to $1.0510$ (and already yields $0.9408$ at $\alpha = 0.109$—or $0.9430$ upon re-optimizing $\alpha = 0.112$—even if one uses only Bombieri--Vinogradov on the Chen-switched sum).
 
 \section{Gaussian Primes, Mertens' Theorem, and Element Lifts}\label{sec:prelim}
 
@@ -497,7 +499,7 @@ For Corollary~\ref{cor:linear-sieve}, the factorization of $\mathcal{D}_{\Z[i]}^
 \begin{equation}\label{eq:vartheta0-3}
 \begin{aligned}
   \bm{\vartheta}_0(t_1, t_2, t_3) := \max\Bigl\{&\bm{\vartheta}_0(t_1),\; \bm{\vartheta}_0(t_2),\; \bm{\vartheta}_0(t_1+t_2),\; \bm{\vartheta}_0(t_1+t_2+t_3),\; w(t_1, t_2, t_3),\\
-  &w(t_1, t_3, t_2),\; \psi(\bm{\vartheta}_0(t_1+t_3), t_1+2t_2+t_3),\; \psi(\bm{\vartheta}_0(t_2+t_3), 2t_1+t_2+t_3)\Bigr\},
+  &w(t_2, t_1, t_3),\; \psi(\bm{\vartheta}_0(t_1+t_3), t_1+2t_2+t_3),\; \psi(\bm{\vartheta}_0(t_2+t_3), 2t_1+t_2+t_3)\Bigr\},
 \end{aligned}
 \end{equation}
 with $\psi(x, y) := x\cdot\1_{x \ge y}$ and $w(t_1, t_2, t_3) := \psi\bigl(\min\{\frac{66 - 34 t_3}{107},\; 1 - 2 t_2\},\; \frac{1 + t_1}{2}\bigr)$. Part~(i) follows from $\bm{\vartheta}_0(\frac27) = \frac{32 - 34(2/7)}{39} = \frac47$ (and well-factorable weights admit a splitting $Q = Q_1 Q_2$ matching~\cite[Theorem~10]{BFI86}). Part~(ii) follows from Lean~4's \texttt{simplex\_level\_bounds}: for every $0 \le \alpha \le \frac17$ and $0 \le t_3 \le t_2 \le t_1 \le \alpha$, we have $\frac{1+t_1}{2} \le \frac{66 - 34\alpha}{107} \le \min\bigl(\frac{66 - 34 t_3}{107},\, 1 - 2 t_2\bigr)$, hence $\bm{\vartheta}_0(t_1, t_2, t_3) \ge w(t_1, t_2, t_3) \ge \frac{66 - 34\alpha}{107}$.
@@ -572,12 +574,13 @@ We bound each of $T_1, T_2, T_3$ cleanly in units of $\Pi_{\Z[i]}(X; h)$:
   \[
     \bm{\vartheta}_2(t) := \begin{cases}
       \max\!\left(\dfrac{1+t}{2},\; \dfrac{66 - 34\alpha}{107}\right) & \text{if } t \le \dfrac{25}{107}, \\[8pt]
-      \dfrac{32 - 34 t}{39} & \text{if } t > \dfrac{25}{107}.
+      \dfrac{32 - 34 t}{39} & \text{if } \dfrac{25}{107} < t \le \dfrac{2}{7}, \\[8pt]
+      1 - \dfrac{3}{2} t & \text{if } t > \dfrac{2}{7}.
     \end{cases}
   \]
   Integrating by partial summation over $t \in [\alpha, \frac13]$ yields
   \[
-    T_2 \le \bigl(1 + o(1)\bigr) \left(\frac{e^{-\gamma}}{2\alpha} \int_{0.109}^{1/3} F\!\left(\frac{\bm{\vartheta}_2(t) - t}{\alpha}\right) \frac{dt}{t}\right) \Pi_{\Z[i]}(X; h) \le (3.2757 + o(1))\,\Pi_{\Z[i]}(X; h).
+    T_2 \le \bigl(1 + o(1)\bigr) \left(\frac{e^{-\gamma}}{2\alpha} \int_{0.109}^{1/3} F\!\left(\frac{\bm{\vartheta}_2(t) - t}{\alpha}\right) \frac{dt}{t}\right) \Pi_{\Z[i]}(X; h) \le (3.3252 + o(1))\,\Pi_{\Z[i]}(X; h).
   \]
   \item \emph{Upper bound on $T_3$ (Chen's switching principle):} Switch to sifting the bilinear set
   \begin{align*}
@@ -588,15 +591,15 @@ We bound each of $T_1, T_2, T_3$ cleanly in units of $\Pi_{\Z[i]}(X; h)$:
   \[
     T_3 \le \bigl(1 + o(1)\bigr) \left(\frac{1}{\bm{\vartheta}_3} \int_{0.109}^{1/3} \frac{\log(2 - 3u)}{u(1 - u)}\,du\right) \Pi_{\Z[i]}(X; h) \le (0.7713 + o(1))\,\Pi_{\Z[i]}(X; h)
   \]
-  (note that using only Bombieri--Vinogradov $\bm{\vartheta}_3 = \frac12$ gives $T_3 \le 0.8814\,\Pi_{\Z[i]}(X; h)$, yielding $0.9904$ at $\alpha = 0.109$, or $0.9926$ upon re-optimizing $\alpha = 0.112$).
+  (note that using only Bombieri--Vinogradov $\bm{\vartheta}_3 = \frac12$ gives $T_3 \le 0.8814\,\Pi_{\Z[i]}(X; h)$, yielding $0.9408$ at $\alpha = 0.109$, or $0.9430$ upon re-optimizing $\alpha = 0.112$).
 \end{itemize}
-Substituting into~\eqref{eq:chen-3term} yields $\pi_{1, 2, \Z[i]}(X; h) \ge (5.1473 - 3.2757 - 0.7713 - o(1))\,\Pi_{\Z[i]}(X; h) = (1.1003 - o(1))\,\Pi_{\Z[i]}(X; h)$ (exact numerical value $1.100624$ in \texttt{verify\_\allowbreak gaussian\_\allowbreak twin\_\allowbreak primes.py}, establishing~\eqref{eq:chen-main}). \qed
+Substituting into~\eqref{eq:chen-3term} yields $\pi_{1, 2, \Z[i]}(X; h) \ge (5.1474 - 3.3252 - 0.7713 - o(1))\,\Pi_{\Z[i]}(X; h) = (1.0509 - o(1))\,\Pi_{\Z[i]}(X; h)$ (exact numerical value $1.051058$ in \texttt{verify\_\allowbreak gaussian\_\allowbreak twin\_\allowbreak primes.py}, establishing~\eqref{eq:chen-main}). \qed
 
 \section{Computational and Formal Verification}\label{sec:verification}
 
 Two independent verification artifacts accompany this manuscript:
 \begin{enumerate}
-  \item \texttt{scripts/verify\_\allowbreak gaussian\_\allowbreak twin\_\allowbreak primes.py}: verifies symbolically in SymPy the exact identity $K_{\mathrm{reg,W}}^2 / \mathcal{J}_{\mathrm{reg,L}}^2 = 1$ and $K_{\mathrm{exc,W}}^2 / \mathcal{J}_{\mathrm{exc,L}}^2 = 1$ (Proposition~\ref{prop:DI12-Zi}); verifies Watt's range hypotheses~\cite[(1.4.6)--(1.4.7)]{Wat13} in Lemma~\ref{lem:Factorable-Zi}; derives all three distribution levels ($\frac{66}{107}$, $\frac{37}{60}$, $\frac58$), balance points ($\frac{25}{107}$, $\frac{7}{30}$, $\frac14$), and the $s = 2$ fixed point $\frac47$; computes $F(s), f(s), \omega(u)$ by high-precision ODE integration ($< 10^{-8}$ error at $s = 4$) to verify the one-step Buchstab upper bound ($3.42013$), all $23$ integrals of the Wu--Lichtman iterated sieve ($3.22898 \le 3.2290$), and the Chen lower bounds ($0.34476$ under BV at $\alpha = \frac{1}{10}$, $0.99045$ at $\alpha = 0.109$ / $0.99263$ at $\alpha = 0.112$ under BV on $T_3$, and $1.10062$ with $\bm{\vartheta}_3 = \frac47$); verifies Gaussian B\'ezout reciprocity to $3 \times 10^{-15}$; and checks the singular series~\eqref{eq:HL-Zi} empirically against all Gaussian twin primes of norm $\le 500{,}000$ for $h = 1+i$ and $h = 2$.
+  \item \texttt{scripts/verify\_\allowbreak gaussian\_\allowbreak twin\_\allowbreak primes.py}: verifies symbolically in SymPy the exact identity $K_{\mathrm{reg,W}}^2 / \mathcal{J}_{\mathrm{reg,L}}^2 = 1$ and $K_{\mathrm{exc,W}}^2 / \mathcal{J}_{\mathrm{exc,L}}^2 = 1$ (Proposition~\ref{prop:DI12-Zi}); verifies Watt's range hypotheses~\cite[(1.4.6)--(1.4.7)]{Wat13} in Lemma~\ref{lem:Factorable-Zi}; derives all three distribution levels ($\frac{66}{107}$, $\frac{37}{60}$, $\frac58$), balance points ($\frac{25}{107}$, $\frac{7}{30}$, $\frac14$), and the $s = 2$ fixed point $\frac47$; computes $F(s), f(s), \omega(u)$ by high-precision ODE integration ($< 10^{-8}$ error at $s = 4$) to verify the one-step Buchstab upper bound ($3.42013$), all $23$ integrals of the Wu--Lichtman iterated sieve ($3.22898 \le 3.2290$), and the Chen lower bounds ($0.34476$ under BV at $\alpha = \frac{1}{10}$, $0.94088$ at $\alpha = 0.109$ / $0.94307$ at $\alpha = 0.112$ under BV on $T_3$, and $1.05106$ with $\bm{\vartheta}_3 = \frac47$); verifies Gaussian B\'ezout reciprocity to $3 \times 10^{-15}$; and checks the singular series~\eqref{eq:HL-Zi} empirically against all Gaussian twin primes of norm $\le 500{,}000$ for $h = 1+i$ and $h = 2$.
   \item \texttt{lean/GaussianTwinPrimes.lean}: compiles under Lean~4 with Mathlib with zero \texttt{sorry}, zero warnings, and standard axioms only (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), certifying five theorems:
   \begin{itemize}
     \item \texttt{watt\_lichtman\_spectral\_equivalence} (Proposition~\ref{prop:DI12-Zi} kernel identity);
